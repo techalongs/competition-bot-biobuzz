@@ -1,17 +1,19 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
+
+import org.firstinspires.ftc.teamcode.hardware.LimitSwitch;
 
 public class Lifter extends SubsystemBase {
     private final CRServo lifter;
     private final ServoEx starter;
     private final ServoEx gate;
-
-    // TODO: Need to add limit switch on lifter, probably magnetic
-    // TODO: Then, finish lifter code
+    private final LimitSwitch top;
+    private final LimitSwitch bottom;
 
     public enum GatePosition {
         OPEN(0.4),
@@ -23,7 +25,7 @@ public class Lifter extends SubsystemBase {
         }
     }
 
-    public Lifter(HardwareMap hardwareMap, String lifter, String starter, String gate) {
+    public Lifter(HardwareMap hardwareMap, String lifter, String starter, String gate, String top, String bottom) {
         this.lifter = new CRServo(hardwareMap, lifter);
         this.lifter.setInverted(false);
 
@@ -32,13 +34,16 @@ public class Lifter extends SubsystemBase {
 
         this.gate = new ServoEx(hardwareMap, gate);
         this.gate.setInverted(false);
+
+        this.top = new LimitSwitch(hardwareMap, top);
+        this.bottom = new LimitSwitch(hardwareMap, bottom);
     }
 
-    public void raiseLifter() {
+    public void raise() {
         this.lifter.set(1);
     }
 
-    public void lowerLifter() {
+    public void lower() {
         this.lifter.set(0);
     }
 
@@ -61,5 +66,13 @@ public class Lifter extends SubsystemBase {
     public GatePosition getGatePosition() {
         return (this.gate.getRawPosition() == GatePosition.OPEN.pos) ?
                 GatePosition.OPEN : GatePosition.CLOSE;
+    }
+
+    public double getLifterPower() {
+        return this.lifter.getRawPower();
+    }
+
+    public boolean[] getLimitSwitches() {
+        return new boolean[] {bottom.isPressed(), top.isPressed()};
     }
 }

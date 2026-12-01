@@ -111,6 +111,13 @@ public class TwoController extends OpMode {
                         () -> (robot.isLauncherActive())
                 ));
 
+        driver2.getGamepadButton(GamepadKeys.Button.CROSS)
+                .whenPressed(new ConditionalCommand(
+                        robot.raiseLifter(),
+                        robot.lowerLifter(),
+                        () -> (robot.isLifterDown())
+                ));
+
         // Gate Open/Close Button
         driver2.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(new ConditionalCommand(

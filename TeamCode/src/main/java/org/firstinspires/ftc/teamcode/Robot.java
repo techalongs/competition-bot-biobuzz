@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.DeferredCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.LambdaCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -39,7 +40,7 @@ public class Robot {
         launcher = new Launcher(hardwareMap, "flywheel", "turret", "switcher", "webcam");
         // launcher.setDefaultCommand(autoaim()); TODO: Fix
 
-        lifter = new Lifter(hardwareMap, "lifter", "starter", "gate");
+        lifter = new Lifter(hardwareMap, "lifter", "starter", "gate", "lifterTop", "lifterBottom");
 
         this.telemetry = telemetry;
     }
@@ -106,6 +107,22 @@ public class Robot {
         return new InstantCommand(() -> launcher.setPosition(position));
     }
 
+    public Command raiseLifter() {
+        return new LambdaCommand()
+                .setExecute(() -> {
+                    lifter.raiseStarter();
+                    lifter.raise();
+                })
+                .setIsFinished(() -> lifter.getLimitSwitches()[1])
+                .setEnd(lifter::lowerStarter);
+    }
+
+    public Command lowerLifter() {
+        return new LambdaCommand()
+                .setExecute(lifter::lower)
+                .setIsFinished(() -> lifter.getLimitSwitches()[0]);
+    }
+
     public Command openGate() {
         return new InstantCommand(lifter::openGate);
     }
@@ -133,6 +150,10 @@ public class Robot {
         return launcher.getSwitcherPosition();
     }
 
+    public boolean isLifterDown() {
+        return lifter.getLimitSwitches()[0];
+    }
+
     public Lifter.GatePosition getGatePosition() {
         return lifter.getGatePosition();
     }
@@ -147,6 +168,8 @@ public class Robot {
         telemetry.addData("Transfer State", transfer.getTransferState());
         telemetry.addData("Feeder Power", feeder.getPower());
         telemetry.addLine("--------------------");
+        telemetry.addData("Lifter Power", lifter.getLifterPower());
+        telemetry.addData("Lifter Limit Switches", lifter.getGatePosition());
         telemetry.addData("Gate Position", lifter.getGatePosition());
         telemetry.addLine("--------------------");
         telemetry.addData("Alliance", TransferData.ALLIANCE);
