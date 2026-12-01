@@ -119,6 +119,8 @@ public class TwoController extends OpMode {
                         () -> (robot.getGatePosition() == Lifter.GatePosition.OPEN)
                 ));
 
+        //lifter
+
         // Telemetry
         telemetry.addData("Status", "Initialized");
         telemetry.addData("Drive Mode", driveState);
