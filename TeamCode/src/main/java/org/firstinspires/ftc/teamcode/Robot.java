@@ -158,7 +158,8 @@ public class Robot {
         return lifter.getGatePosition();
     }
 
-    public Telemetry getTelemetry() {
+    public void getTelemetry() {
+        telemetry.addLine("--------------------");
         telemetry.addData("Launcher Power", launcher.getPower());
         telemetry.addData("Switcher Position", launcher.getSwitcherPosition());
         telemetry.addData("Turret Angle", launcher.getAngle());
@@ -171,8 +172,5 @@ public class Robot {
         telemetry.addData("Lifter Power", lifter.getLifterPower());
         telemetry.addData("Lifter Limit Switches", lifter.getGatePosition());
         telemetry.addData("Gate Position", lifter.getGatePosition());
-        telemetry.addLine("--------------------");
-        telemetry.addData("Alliance", TransferData.ALLIANCE);
-        return telemetry;
     }
 }
