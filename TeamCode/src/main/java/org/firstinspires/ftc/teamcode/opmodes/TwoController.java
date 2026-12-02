@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
@@ -16,8 +17,11 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Lifter;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
+import java.util.List;
+
 @TeleOp(name = "Two Controller TeleOp")
 public class TwoController extends OpMode {
+    private List<LynxModule> hubs;
     private Robot robot;
     private GamepadEx driver1;
     private GamepadEx driver2;
@@ -26,6 +30,14 @@ public class TwoController extends OpMode {
 
     @Override
     public void init() {
+        // Bulk reads: one read per hub per loop returns all encoder, velocity,
+        // digital, and analog values. MANUAL means the values stay cached until
+        // clearBulkCache() is called at the top of loop().
+        hubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : hubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+
         robot = new Robot(hardwareMap, telemetry);
         driver1 = new GamepadEx(gamepad1);
         driver2 = new GamepadEx(gamepad2);
@@ -129,6 +141,11 @@ public class TwoController extends OpMode {
 
     @Override
     public void loop() {
+        // Must run first: drop last loop's cached values so this loop reads fresh ones
+        for (LynxModule hub : hubs) {
+            hub.clearBulkCache();
+        }
+
         CommandScheduler.getInstance().run();
         driver1.readButtons();
         driver2.readButtons();

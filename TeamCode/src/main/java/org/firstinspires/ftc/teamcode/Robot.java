@@ -39,7 +39,7 @@ public class Robot {
         launcher = new Launcher(hardwareMap, "flywheel", "turret", "switcher", "webcam");
         // launcher.setDefaultCommand(autoaim()); TODO: Fix
 
-        lifter = new Lifter(hardwareMap, "lifter", "starter", "gate");
+        lifter = new Lifter(hardwareMap, "lifterLifter", "lifterKicker", "lifterGate", "lifterUp", "lifterDown");
 
         this.telemetry = telemetry;
     }

@@ -1,23 +1,17 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.qualcomm.robotcore.hardware.HardwareDevice;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
-import org.firstinspires.ftc.robotcontroller.external.samples.SensorTouch;
-
 public class Lifter extends SubsystemBase {
     private final CRServo lifter;
-    private final ServoEx starter;
+    private final ServoEx kicker;
     private final ServoEx gate;
-//    private final TouchSensor lifterTop;
-//    private final TouchSensor lifterBottom;
-
-    // TODO: Need to add limit switch on lifter, probably magnetic
-    // TODO: Then, finish lifter code
+    private final TouchSensor lifterTop;
+    private final TouchSensor lifterBottom;
 
     public enum GatePosition {
         OPEN(0.4),
@@ -29,69 +23,38 @@ public class Lifter extends SubsystemBase {
         }
     }
 
-    public Lifter(HardwareMap hardwareMap, String lifter, String starter, String gate) {
-        this.lifter = new CRServo(hardwareMap, lifter);
+    public Lifter(HardwareMap hardwareMap, String lifterName, String kickerName, String gateName, String topSensorName, String bottomSensorName) {
+        this.lifter = new CRServo(hardwareMap, lifterName);
         this.lifter.setInverted(false);
 
-        this.starter = new ServoEx(hardwareMap, starter);
-        this.starter.setInverted(false);
+        this.kicker = new ServoEx(hardwareMap, kickerName);
+        this.kicker.setInverted(false);
 
-        this.gate = new ServoEx(hardwareMap, gate);
+        this.gate = new ServoEx(hardwareMap, gateName);
         this.gate.setInverted(false);
 
-     //   this.lifterBottom = new
-
-            @Override
-            public boolean isPressed() {
-                return false;
-            }
-
-            @Override
-            public Manufacturer getManufacturer() {
-                return null;
-            }
-
-            @Override
-            public String getDeviceName() {
-                return "";
-            }
-
-            @Override
-            public String getConnectionInfo() {
-                return "";
-            }
-
-            @Override
-            public int getVersion() {
-                return 0;
-            }
-
-            @Override
-            public void resetDeviceConfigurationForOpMode() {
-
-            }
-
-            @Override
-            public void close() {
-
-            }
-        }
+        lifterTop = hardwareMap.get(TouchSensor.class, topSensorName);
+        lifterBottom = hardwareMap.get(TouchSensor.class, bottomSensorName);
     }
 
     public void raiseLifter() {
-        this.lifter.set(1);
+        while (!lifterTop.isPressed()) {
+            this.lifter.set(1);
+        }
     }
 
     public void lowerLifter() {
-        this.lifter.set(0);
+        while (!lifterBottom.isPressed()) {
+            this.lifter.set(0);
+        }
     }
 
     public void lowerStarter() {
-        this.starter.set(0.5);
+        this.kicker.set(0.5);
     }
 
     public void raiseStarter() {
-        this.starter.set(0);
+        this.kicker.set(0);
     }
 
     public void openGate() {
@@ -106,4 +69,5 @@ public class Lifter extends SubsystemBase {
         return (this.gate.getRawPosition() == GatePosition.OPEN.pos) ?
                 GatePosition.OPEN : GatePosition.CLOSE;
     }
+
 }

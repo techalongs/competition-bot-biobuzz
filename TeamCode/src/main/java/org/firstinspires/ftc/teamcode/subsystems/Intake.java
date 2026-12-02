@@ -10,8 +10,8 @@ public class Intake extends SubsystemBase {
     private final MotorGroup intake;
 
     public enum IntakeState {
-        ON(1),
-        REVERSE(-1),
+        ON(0.5),
+        REVERSE(-0.5),
         OFF(0);
         final double power;
         IntakeState(double power) {
