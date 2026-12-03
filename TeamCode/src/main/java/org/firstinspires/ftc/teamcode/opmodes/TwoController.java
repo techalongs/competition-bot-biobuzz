@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Lifter;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 @TeleOp(name = "Two Controller TeleOp")
 public class TwoController extends OpMode {
@@ -93,27 +94,37 @@ public class TwoController extends OpMode {
                         () -> (robot.getTransferState() == Transfer.TransferState.REVERSE)
                 ));
 
-        // Intake + Transfer Start Button
+        // DPad Up/Down: alone they run intake + transfer; with Options held they
+        // change launcher speed by 0.05. Options is checked once, when the DPad
+        // is pressed, so releasing the buttons in either order does nothing extra.
+        BooleanSupplier optionsHeld = () -> driver2.getButton(GamepadKeys.Button.OPTIONS);
+
+        // DPad Up: Launcher Speed + (with Options) / Intake + Transfer Start
         driver2.getGamepadButton(GamepadKeys.Button.DPAD_UP)
-                .whenPressed(new SequentialCommandGroup(
-                        robot.startIntake(),
-                        robot.startTransfer()
+                .whenPressed(new ConditionalCommand(
+                        robot.increaseLauncherSpeed(),
+                        new SequentialCommandGroup(
+                                robot.startIntake(),
+                                robot.startTransfer()
+                        ),
+                        optionsHeld
                 ));
 
-        // Intake + Transfer Eject Button
+        // DPad Down: Launcher Speed - (with Options) / Intake + Transfer Eject
         driver2.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
-                .whenPressed(new SequentialCommandGroup(
-                        robot.ejectTransfer(),
-                        robot.ejectIntake()
+                .whenPressed(new ConditionalCommand(
+                        robot.decreaseLauncherSpeed(),
+                        new SequentialCommandGroup(
+                                robot.ejectTransfer(),
+                                robot.ejectIntake()
+                        ),
+                        optionsHeld
                 ));
 
-        // Feeder Start/Stop Button
-        new Trigger(() -> driver2.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.5)
-                .whenActive(new ConditionalCommand(
-                        robot.stopFeeder(),
-                        robot.startFeeder(),
-                        () -> (robot.isFeederActive())
-                ));
+        // Feeder runs while Right Trigger is held
+        new Trigger(triggerPressed(driver2, GamepadKeys.Trigger.RIGHT_TRIGGER))
+                .whenActive(robot.startFeeder())
+                .whenInactive(robot.stopFeeder());
 
         // Launcher Start/Stop Button
         driver2.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
@@ -137,6 +148,26 @@ public class TwoController extends OpMode {
         telemetry.addData("Status", "Initialized");
         telemetry.addData("Drive Mode", driveState);
         telemetry.update();
+    }
+
+    // Analog trigger thresholds: counts as pressed above PRESS, and only counts as
+    // released again below RELEASE, so a half-squeezed trigger hovering near one
+    // value can't make the mechanism flicker on and off.
+    private static final double TRIGGER_PRESS = 0.5;
+    private static final double TRIGGER_RELEASE = 0.2;
+
+    private static BooleanSupplier triggerPressed(final GamepadEx gamepad, final GamepadKeys.Trigger trigger) {
+        return new BooleanSupplier() {
+            private boolean pressed = false;
+
+            @Override
+            public boolean getAsBoolean() {
+                double value = gamepad.getTrigger(trigger);
+                if (value > TRIGGER_PRESS) pressed = true;
+                else if (value < TRIGGER_RELEASE) pressed = false;
+                return pressed;
+            }
+        };
     }
 
     @Override

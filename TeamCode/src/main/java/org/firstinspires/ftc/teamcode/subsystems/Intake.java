@@ -8,10 +8,13 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
 
 public class Intake extends SubsystemBase {
     private final MotorGroup intake;
+    // Remember what we commanded: reading power back from the hardware can be
+    // slightly off (hub rounding), so exact comparisons on it are unreliable.
+    private IntakeState state = IntakeState.OFF;
 
     public enum IntakeState {
-        ON(0.5),
-        REVERSE(-0.5),
+        ON(0.75),
+        REVERSE(-0.75),
         OFF(0);
         final double power;
         IntakeState(double power) {
@@ -34,17 +37,24 @@ public class Intake extends SubsystemBase {
         intake = new MotorGroup(rightIntake, leftIntake);
     }
 
+    private void setState(IntakeState newState) {
+        this.intake.set(newState.power);
+        this.state = newState;
+    }
+
     public void start() {
-        this.intake.set(IntakeState.ON.power);
+        setState(IntakeState.ON);
     }
 
     public void stop() {
-        this.intake.set(IntakeState.OFF.power);
+        setState(IntakeState.OFF);
     }
-    public void eject() { this.intake.set(IntakeState.REVERSE.power);}
+
+    public void eject() {
+        setState(IntakeState.REVERSE);
+    }
+
     public IntakeState getIntakeState() {
-        if (this.intake.getRawPower() == IntakeState.ON.power) return IntakeState.ON;
-        else if (this.intake.getRawPower() == IntakeState.REVERSE.power) return IntakeState.REVERSE;
-        return IntakeState.OFF;
+        return state;
     }
 }

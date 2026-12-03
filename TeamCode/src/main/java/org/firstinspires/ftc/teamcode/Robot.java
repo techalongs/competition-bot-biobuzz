@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Lifter;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
-import java.util.List;
+import java.util.Collections;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
 public class Robot {
@@ -90,6 +90,14 @@ public class Robot {
         return new InstantCommand(launcher::stopLauncher);
     }
 
+    public Command increaseLauncherSpeed() {
+        return new InstantCommand(launcher::increaseShootPower);
+    }
+
+    public Command decreaseLauncherSpeed() {
+        return new InstantCommand(launcher::decreaseShootPower);
+    }
+
     public Command resetTurret() {
         return new InstantCommand(launcher::resetTurret);
     }
@@ -99,7 +107,7 @@ public class Robot {
             AprilTagClusterDetection cluster = launcher.getCluster();
             if (cluster == null) return new InstantCommand();
             return new InstantCommand(() -> launcher.aim(cluster));
-        }, List.of(launcher));
+        }, Collections.singletonList(launcher));
     }
 
     public Command setSwitcher(Launcher.SwitcherPosition position) {
@@ -119,14 +127,14 @@ public class Robot {
     }
 
     public boolean isFeederActive() {
-        return feeder.getPower() != 0;
+        return feeder.isActive();
     }
     public Transfer.TransferState getTransferState() {
         return transfer.getTransferState();
     }
 
     public boolean isLauncherActive() {
-        return launcher.getPower() != 0;
+        return launcher.isRunning();
     }
 
     public Launcher.SwitcherPosition getSwitcherPosition() {
@@ -139,6 +147,7 @@ public class Robot {
 
     public Telemetry getTelemetry() {
         telemetry.addData("Launcher Power", launcher.getPower());
+        telemetry.addData("Launcher Set Speed", launcher.getShootPower());
         telemetry.addData("Switcher Position", launcher.getSwitcherPosition());
         telemetry.addData("Turret Angle", launcher.getAngle());
         telemetry.addData("Detection Angle", launcher.getClusterAngle());

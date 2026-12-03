@@ -8,6 +8,9 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
 
 public class Transfer {
     private final MotorGroup transfer;
+    // Remember what we commanded: reading power back from the hardware can be
+    // slightly off (hub rounding), so exact comparisons on it are unreliable.
+    private TransferState state = TransferState.OFF;
 
     public enum TransferState {
         ON(1),
@@ -31,21 +34,24 @@ public class Transfer {
         this.transfer = new MotorGroup(elevator, auger);
     }
 
+    private void setState(TransferState newState) {
+        this.transfer.set(newState.power);
+        this.state = newState;
+    }
+
     public void start() {
-        this.transfer.set(TransferState.ON.power);
+        setState(TransferState.ON);
     }
 
     public void stop() {
-        this.transfer.set(TransferState.OFF.power);
+        setState(TransferState.OFF);
     }
 
     public void eject() {
-        this.transfer.set(TransferState.REVERSE.power);
+        setState(TransferState.REVERSE);
     }
 
     public TransferState getTransferState() {
-        if (this.transfer.getRawPower() == TransferState.ON.power) return TransferState.ON;
-        else if (this.transfer.getRawPower() == TransferState.REVERSE.power) return TransferState.REVERSE;
-        return TransferState.OFF;
+        return state;
     }
 }

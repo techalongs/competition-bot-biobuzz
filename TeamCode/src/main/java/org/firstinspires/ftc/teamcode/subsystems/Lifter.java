@@ -12,6 +12,10 @@ public class Lifter extends SubsystemBase {
     private final ServoEx gate;
     private final TouchSensor lifterTop;
     private final TouchSensor lifterBottom;
+    // Remember what we commanded: reading the position back from the hardware
+    // can be slightly off, so exact comparisons on it are unreliable. The gate
+    // isn't moved until first commanded, so this starts as an assumption.
+    private GatePosition gatePosition = GatePosition.CLOSE;
 
     public enum GatePosition {
         OPEN(0.4),
@@ -57,17 +61,21 @@ public class Lifter extends SubsystemBase {
         this.kicker.set(0);
     }
 
+    private void setGate(GatePosition position) {
+        this.gate.set(position.pos);
+        this.gatePosition = position;
+    }
+
     public void openGate() {
-        this.gate.set(GatePosition.OPEN.pos);
+        setGate(GatePosition.OPEN);
     }
 
     public void closeGate() {
-        this.gate.set(GatePosition.CLOSE.pos);
+        setGate(GatePosition.CLOSE);
     }
 
     public GatePosition getGatePosition() {
-        return (this.gate.getRawPosition() == GatePosition.OPEN.pos) ?
-                GatePosition.OPEN : GatePosition.CLOSE;
+        return gatePosition;
     }
 
 }
