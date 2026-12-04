@@ -13,6 +13,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Lifter;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
@@ -79,7 +80,7 @@ public class TwoController extends OpMode {
                 ));
 
         // Transfer Start/Stop Button
-        driver2.getGamepadButton(GamepadKeys.Button.SQUARE)
+        driver2.getGamepadButton(GamepadKeys.Button.CROSS)
                 .whenPressed(new ConditionalCommand(
                         robot.stopTransfer(),
                         robot.startTransfer(),
@@ -94,29 +95,39 @@ public class TwoController extends OpMode {
                         () -> (robot.getTransferState() == Transfer.TransferState.REVERSE)
                 ));
 
+        // Feeder Eject Start/Stop Button
+        driver2.getGamepadButton(GamepadKeys.Button.TRIANGLE)
+                .whenPressed(new ConditionalCommand(
+                        robot.stopFeeder(),
+                        robot.ejectFeeder(),
+                        () -> (robot.getFeederState() == Feeder.FeederState.REVERSE)
+                ));
+
         // DPad Up/Down: alone they run intake + transfer; with Options held they
         // change launcher speed by 0.05. Options is checked once, when the DPad
         // is pressed, so releasing the buttons in either order does nothing extra.
         BooleanSupplier optionsHeld = () -> driver2.getButton(GamepadKeys.Button.OPTIONS);
 
-        // DPad Up: Launcher Speed + (with Options) / Intake + Transfer Start
+        // DPad Up: Launcher Speed + (with Options) / Intake + Transfer + Flywheel Start
         driver2.getGamepadButton(GamepadKeys.Button.DPAD_UP)
-                .whenPressed(new ConditionalCommand(
+                .whenHeld(new ConditionalCommand(
                         robot.increaseLauncherSpeed(),
                         new SequentialCommandGroup(
                                 robot.startIntake(),
-                                robot.startTransfer()
+                                robot.startTransfer(),
+                                robot.startLauncher()
                         ),
                         optionsHeld
                 ));
 
         // DPad Down: Launcher Speed - (with Options) / Intake + Transfer Eject
         driver2.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
-                .whenPressed(new ConditionalCommand(
+                .whenHeld(new ConditionalCommand(
                         robot.decreaseLauncherSpeed(),
                         new SequentialCommandGroup(
                                 robot.ejectTransfer(),
-                                robot.ejectIntake()
+                                robot.ejectIntake(),
+                                robot.ejectFeeder()
                         ),
                         optionsHeld
                 ));
@@ -125,6 +136,7 @@ public class TwoController extends OpMode {
         new Trigger(triggerPressed(driver2, GamepadKeys.Trigger.RIGHT_TRIGGER))
                 .whenActive(robot.startFeeder())
                 .whenInactive(robot.stopFeeder());
+
 
         // Launcher Start/Stop Button
         driver2.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)

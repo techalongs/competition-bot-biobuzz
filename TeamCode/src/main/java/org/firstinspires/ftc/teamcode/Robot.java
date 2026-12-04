@@ -70,6 +70,10 @@ public class Robot {
         return new InstantCommand(feeder::stop);
     }
 
+    public Command ejectFeeder() {
+        return new InstantCommand(feeder::eject);
+    }
+
     public Command startTransfer() {
         return new InstantCommand(transfer::start);
     }
@@ -126,8 +130,8 @@ public class Robot {
         return intake.getIntakeState();
     }
 
-    public boolean isFeederActive() {
-        return feeder.isActive();
+    public Feeder.FeederState getFeederState() {
+        return feeder.getFeederState();
     }
     public Transfer.TransferState getTransferState() {
         return transfer.getTransferState();
