@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Controller TeleOp: gamepad cheat sheet</title>
+<!--
+  Button cheat sheet for opmodes/TwoController.java, one landscape Letter page per gamepad.
+  Print it from a browser (landscape, no margins) or use two-controller-cheatsheet.pdf.
+  Each page is a single SVG measured in 1/100 inch. Callout text is plain <text>, so wording
+  can be edited in place; keep lines about as long as they are now so they fit their column.
+  Fonts: Barlow and Barlow Condensed (SIL Open Font License, see fonts/OFL.txt).
+-->
+<style>
+@font-face { font-family: 'Barlow'; font-weight: 400; font-display: block; src: url(fonts/barlow-400.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 500; font-display: block; src: url(fonts/barlow-500.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; font-display: block; src: url(fonts/barlow-600.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-display: block; src: url(fonts/barlow-condensed-600.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: block; src: url(fonts/barlow-condensed-700.woff2) format('woff2'); }
+
+html { background: #E6DFD2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; padding: 24px 12px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.sheet { display: block; width: min(100%, 11in); height: auto; background: #FFFFFF;
+          box-shadow: 0 1px 2px rgba(43, 33, 24, .2), 0 10px 28px rgba(43, 33, 24, .14); }
+@page { size: 11in 8.5in; margin: 0; }
+@media print {
+  html { background: none; }
+  body { display: block; padding: 0; }
+  .sheet { width: 11in; height: 8.5in; box-shadow: none; break-after: page; }
+  .sheet:last-of-type { break-after: auto; }
+}
+
+.sheet text { font-family: 'Barlow', 'Arial Narrow', Arial, sans-serif; fill: #2B2118; }
+.sheet .k-num, .sheet .k-role, .sheet .k-title, .sheet .k-chip, .sheet .k-head, .sheet .k-pad {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif; }
+.k-num { font-weight: 700; font-size: 62px; }
+.k-role { font-weight: 700; font-size: 60px; }
+.k-sub { font-weight: 500; font-size: 19px; }
+.k-conn-b { font-weight: 600; font-size: 17px; }
+.k-conn { font-weight: 400; font-size: 17px; }
+.k-title { font-weight: 700; font-size: 26px; }
+.k-chip { font-weight: 600; font-size: 16px; }
+.k-desc { font-weight: 400; font-size: 17.5px; }
+.k-tag { font-weight: 600; font-size: 13px; }
+.k-head { font-weight: 700; font-size: 21px; }
+.k-note, .k-legend { font-weight: 400; font-size: 16px; }
+.k-pad { font-weight: 700; font-size: 14px; }
+.k-src { font-weight: 400; font-size: 13px; }
+.sheet .k-src { fill: #6A5D4F; }
+</style>
+</head>
+<body>
+<svg class="sheet" viewBox="0 0 1100 850" role="img" aria-label="Gamepad 1 (Driver) controls for Two Controller TeleOp: Touchpad: Switch drive mode; L1: Intake reverse; Left stick: Drive; R1: Intake; cross: Fast mode; Right stick: Turn" xmlns="http://www.w3.org/2000/svg">
+<!-- ============ Page 1: gamepad 1, Driver ============ -->
+<polygon points="84.0,36.0 123.8,59.0 123.8,105.0 84.0,128.0 44.2,105.0 44.2,59.0" fill="#F2A81D" stroke="#2B2118" stroke-width="2.6"/>
+<text x="84.0" y="103.0" class="k-num" text-anchor="middle" style="fill:#2B2118">1</text>
+<text x="148.0" y="92.0" class="k-role">Driver</text>
+<text x="150.0" y="120.0" class="k-sub" style="fill:#6A5D4F">Gamepad 1 in the Two Controller TeleOp program</text>
+<text x="1060.0" y="84.0" class="k-conn-b" text-anchor="end">Connect as gamepad 1:</text>
+<text x="1060.0" y="106.0" class="k-conn" text-anchor="end">hold Options and press Cross</text>
+<g transform="translate(308 298) scale(1.1)">
+<!-- shoulder buttons: triggers (L2/R2) sit behind the bumpers (L1/R1) -->
+<rect x="60" y="-26" width="76" height="40" rx="14" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<text x="98.0" y="-9.0" class="k-pad" text-anchor="middle" style="fill:#ADA291">L2</text>
+<rect x="304" y="-26" width="76" height="40" rx="14" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<text x="342.0" y="-9.0" class="k-pad" text-anchor="middle" style="fill:#ADA291">R2</text>
+<rect x="50" y="-2" width="96" height="34" rx="12" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<text x="98.0" y="14.0" class="k-pad" text-anchor="middle" style="fill:#2B2118">L1</text>
+<rect x="294" y="-2" width="96" height="34" rx="12" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<text x="342.0" y="14.0" class="k-pad" text-anchor="middle" style="fill:#2B2118">R1</text>
+<path d="M 70 30 C 110 14, 160 12, 220 12 C 280 12, 330 14, 370 30 C 410 42, 430 72, 436 120 C 444 190, 442 250, 416 270 C 396 286, 360 282, 344 258 C 330 236, 316 214, 292 208 C 262 202, 178 202, 148 208 C 124 214, 110 236, 96 258 C 80 282, 44 286, 24 270 C -2 250, -4 190, 4 120 C 10 72, 30 42, 70 30 Z" fill="#FFFFFF" stroke="#2B2118" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="150" y="18" width="140" height="66" rx="10" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<rect x="119" y="22" width="11" height="24" rx="5.5" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<rect x="310" y="22" width="11" height="24" rx="5.5" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<circle cx="220" cy="122" r="9" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<polygon points="90,60 110,60 110,78 100,88 90,78" stroke-linejoin="round" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<polygon points="100,65 95.5,72 104.5,72" fill="#ADA291"/>
+<polygon points="90,130 110,130 110,112 100,102 90,112" stroke-linejoin="round" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<polygon points="100,125 95.5,118 104.5,118" fill="#ADA291"/>
+<polygon points="65,85 83,85 93,95 83,105 65,105" stroke-linejoin="round" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<polygon points="70,95 77,90.5 77,99.5" fill="#ADA291"/>
+<polygon points="135,85 117,85 107,95 117,105 135,105" stroke-linejoin="round" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<polygon points="130,95 123,90.5 123,99.5" fill="#ADA291"/>
+<circle cx="342" cy="67" r="15" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<polygon points="342.0,60.5 335.6,71.5 348.4,71.5" stroke="#ADA291" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<circle cx="309" cy="100" r="15" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<rect x="303.5" y="94.5" width="11.0" height="11.0" stroke="#ADA291" stroke-width="2" fill="none"/>
+<circle cx="375" cy="100" r="15" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<circle cx="375" cy="100" r="6.0" stroke="#ADA291" stroke-width="2" fill="none"/>
+<circle cx="342" cy="133" r="15" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<path d="M 336.5 127.5 L 347.5 138.5 M 347.5 127.5 L 336.5 138.5" stroke="#2B2118" stroke-width="2" stroke-linecap="round" fill="none"/>
+<circle cx="168" cy="165" r="34" fill="none" stroke="#2B2118" stroke-width="1.4"/>
+<circle cx="168" cy="165" r="24" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<circle cx="168" cy="165" r="15" fill="none" stroke="#2B2118" stroke-width="1.2"/>
+<circle cx="272" cy="165" r="34" fill="none" stroke="#2B2118" stroke-width="1.4"/>
+<circle cx="272" cy="165" r="24" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<circle cx="272" cy="165" r="15" fill="none" stroke="#2B2118" stroke-width="1.2"/>
+</g>
+<!-- Touchpad: Switch drive mode -->
+<g>
+<rect x="330.0" y="175.0" width="71.9" height="24" rx="5" fill="#2B2118"/><text x="366.0" y="192.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">Touchpad</text>
+<text x="411.9" y="196.0" class="k-title">Switch drive mode</text>
+<text x="330.0" y="222.0" class="k-desc">Swaps between Robot mode and Field mode.</text>
+<text x="330.0" y="244.0" class="k-desc">Starts in Robot mode. Shown as Drive Mode.</text>
+<rect x="712.8" y="207.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="741.4" y="221.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<line x1="330" y1="256.0" x2="770" y2="256.0" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 550.0 256.0 L 550.0 317.8" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 550.0 256.0 L 550.0 317.8" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="550.0" cy="317.8" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- L1: Intake reverse -->
+<g>
+<rect x="40.0" y="279.0" width="27.0" height="24" rx="5" fill="#2B2118"/><text x="53.5" y="296.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">L1</text>
+<text x="77.0" y="300.0" class="k-title">Intake reverse</text>
+<rect x="237.8" y="321.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="266.4" y="335.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="40.0" y="336.0" class="k-desc">Press to push out.</text>
+<text x="40.0" y="358.0" class="k-desc">Press again to stop.</text>
+<line x1="40" y1="312" x2="295" y2="312" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 295.0 312.0 L 378.4 307.9" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 295.0 312.0 L 378.4 307.9" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="378.4" cy="307.9" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- Left stick: Drive -->
+<g>
+<rect x="40.0" y="447.0" width="69.8" height="24" rx="5" fill="#2B2118"/><text x="74.9" y="464.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">Left stick</text>
+<text x="119.8" y="468.0" class="k-title">Drive</text>
+<text x="40.0" y="504.0" class="k-desc">Push to drive that way,</text>
+<text x="40.0" y="526.0" class="k-desc">including sideways.</text>
+<line x1="40" y1="480" x2="295" y2="480" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 295.0 480.0 L 466.4 479.6" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 295.0 480.0 L 466.4 479.6" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="466.4" cy="479.6" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- R1: Intake -->
+<g>
+<rect x="805.0" y="279.0" width="27.8" height="24" rx="5" fill="#2B2118"/><text x="818.9" y="296.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">R1</text>
+<text x="842.8" y="300.0" class="k-title">Intake</text>
+<rect x="1002.8" y="321.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="335.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="805.0" y="336.0" class="k-desc">Press to pull in.</text>
+<text x="805.0" y="358.0" class="k-desc">Press again to stop.</text>
+<line x1="805" y1="312" x2="1060" y2="312" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 312.0 L 721.6 307.9" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 312.0 L 721.6 307.9" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="721.6" cy="307.9" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- cross: Fast mode -->
+<g>
+<rect x="805.0" y="411.0" width="28" height="24" rx="5" fill="#2B2118"/><path d="M 813.8 417.8 L 824.2 428.2 M 824.2 417.8 L 813.8 428.2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="843.0" y="432.0" class="k-title">Fast mode</text>
+<rect x="1016.1" y="453.0" width="43.9" height="20" rx="10" fill="#F2A81D" stroke="#2B2118" stroke-width="1.4"/><text x="1038.1" y="467.5" class="k-tag" text-anchor="middle" style="fill:#2B2118">Hold</text>
+<text x="805.0" y="468.0" class="k-desc">Hold for more speed.</text>
+<text x="805.0" y="490.0" class="k-desc">Normal is 0.5, fast is 0.8.</text>
+<line x1="805" y1="444" x2="1060" y2="444" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 444.0 L 700.7 444.3" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 444.0 L 700.7 444.3" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="700.7" cy="444.3" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- Right stick: Turn -->
+<g>
+<rect x="805.0" y="519.0" width="76.4" height="24" rx="5" fill="#2B2118"/><text x="843.2" y="536.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">Right stick</text>
+<text x="891.4" y="540.0" class="k-title">Turn</text>
+<text x="805.0" y="576.0" class="k-desc">Push left or right to turn.</text>
+<line x1="805" y1="552" x2="1060" y2="552" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 552.0 L 632.0 488.6" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 552.0 L 632.0 488.6" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="632.0" cy="488.6" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<rect x="40" y="650" width="1020" height="160" rx="12" fill="#FAF6EE" stroke="#C4B9A8" stroke-width="1"/>
+<text x="66.0" y="682.0" class="k-head">Key</text>
+<circle cx="75" cy="704" r="9" fill="#F2A81D" stroke="#2B2118" stroke-width="1.8"/>
+<text x="94.0" y="710.0" class="k-legend">Does something in this program</text>
+<circle cx="75" cy="728" r="9" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<text x="94.0" y="734.0" class="k-legend">Not used</text>
+<rect x="66.0" y="743.5" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="94.6" y="758.0" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="133.2" y="758.0" class="k-legend">Press to start, press again to stop</text>
+<rect x="66.0" y="767.5" width="43.9" height="20" rx="10" fill="#F2A81D" stroke="#2B2118" stroke-width="1.4"/><text x="87.9" y="782.0" class="k-tag" text-anchor="middle" style="fill:#2B2118">Hold</text>
+<text x="119.9" y="782.0" class="k-legend">Works only while you hold it</text>
+<line x1="416" y1="668" x2="416" y2="792" stroke="#C4B9A8" stroke-width="1"/>
+<text x="440.0" y="682.0" class="k-head">Good to know</text>
+<polygon points="446.0,699.5 450.3,702.0 450.3,707.0 446.0,709.5 441.7,707.0 441.7,702.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
+<text x="458.0" y="710.0" class="k-note">Robot mode: stick up drives toward the robot&#x27;s front.</text>
+<polygon points="446.0,720.5 450.3,723.0 450.3,728.0 446.0,730.5 441.7,728.0 441.7,723.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
+<text x="458.0" y="731.0" class="k-note">Field mode: stick up always drives the same way across the field.</text>
+<polygon points="446.0,741.5 450.3,744.0 450.3,749.0 446.0,751.5 441.7,749.0 441.7,744.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
+<text x="458.0" y="752.0" class="k-note">Gamepad 2 can also start the intake with its D-pad. R1 and L1 here still stop it.</text>
+<polygon points="446.0,762.5 450.3,765.0 450.3,770.0 446.0,772.5 441.7,770.0 441.7,765.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
+<text x="458.0" y="773.0" class="k-note">While reversing, R1 switches the intake straight to pulling in. L1 does the opposite.</text>
+<text x="40.0" y="836.0" class="k-src">Made from TwoController.java on 3 Dec 2026. Update this sheet when the button code changes.</text>
+<text x="1060.0" y="836.0" class="k-src" text-anchor="end">Page 1 of 2</text>
+</svg>
+<svg class="sheet" viewBox="0 0 1100 850" role="img" aria-label="Gamepad 2 (Operator) controls for Two Controller TeleOp: L1: Gate; D-pad up: Pull both in; D-pad down: Push both out; R2: Feeder; R1: Launcher; Options: Launcher power; circle: Transfer reverse; square: Transfer" xmlns="http://www.w3.org/2000/svg">
+<!-- ============ Page 2: gamepad 2, Operator ============ -->
+<polygon points="84.0,36.0 123.8,59.0 123.8,105.0 84.0,128.0 44.2,105.0 44.2,59.0" fill="#F2A81D" stroke="#2B2118" stroke-width="2.6"/>
+<text x="84.0" y="103.0" class="k-num" text-anchor="middle" style="fill:#2B2118">2</text>
+<text x="148.0" y="92.0" class="k-role">Operator</text>
+<text x="150.0" y="120.0" class="k-sub" style="fill:#6A5D4F">Gamepad 2 in the Two Controller TeleOp program</text>
+<text x="1060.0" y="84.0" class="k-conn-b" text-anchor="end">Connect as gamepad 2:</text>
+<text x="1060.0" y="106.0" class="k-conn" text-anchor="end">hold Options and press Circle</text>
+<g transform="translate(308 298) scale(1.1)">
+<!-- shoulder buttons: triggers (L2/R2) sit behind the bumpers (L1/R1) -->
+<rect x="60" y="-26" width="76" height="40" rx="14" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<text x="98.0" y="-9.0" class="k-pad" text-anchor="middle" style="fill:#ADA291">L2</text>
+<rect x="304" y="-26" width="76" height="40" rx="14" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<text x="342.0" y="-9.0" class="k-pad" text-anchor="middle" style="fill:#2B2118">R2</text>
+<rect x="50" y="-2" width="96" height="34" rx="12" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<text x="98.0" y="14.0" class="k-pad" text-anchor="middle" style="fill:#2B2118">L1</text>
+<rect x="294" y="-2" width="96" height="34" rx="12" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<text x="342.0" y="14.0" class="k-pad" text-anchor="middle" style="fill:#2B2118">R1</text>
+<path d="M 70 30 C 110 14, 160 12, 220 12 C 280 12, 330 14, 370 30 C 410 42, 430 72, 436 120 C 444 190, 442 250, 416 270 C 396 286, 360 282, 344 258 C 330 236, 316 214, 292 208 C 262 202, 178 202, 148 208 C 124 214, 110 236, 96 258 C 80 282, 44 286, 24 270 C -2 250, -4 190, 4 120 C 10 72, 30 42, 70 30 Z" fill="#FFFFFF" stroke="#2B2118" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="150" y="18" width="140" height="66" rx="10" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<rect x="119" y="22" width="11" height="24" rx="5.5" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<rect x="310" y="22" width="11" height="24" rx="5.5" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<circle cx="220" cy="122" r="9" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<polygon points="90,60 110,60 110,78 100,88 90,78" stroke-linejoin="round" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<polygon points="100,65 95.5,72 104.5,72" fill="#2B2118"/>
+<polygon points="90,130 110,130 110,112 100,102 90,112" stroke-linejoin="round" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<polygon points="100,125 95.5,118 104.5,118" fill="#2B2118"/>
+<polygon points="65,85 83,85 93,95 83,105 65,105" stroke-linejoin="round" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<polygon points="70,95 77,90.5 77,99.5" fill="#ADA291"/>
+<polygon points="135,85 117,85 107,95 117,105 135,105" stroke-linejoin="round" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<polygon points="130,95 123,90.5 123,99.5" fill="#ADA291"/>
+<circle cx="342" cy="67" r="15" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<polygon points="342.0,60.5 335.6,71.5 348.4,71.5" stroke="#ADA291" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<circle cx="309" cy="100" r="15" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<rect x="303.5" y="94.5" width="11.0" height="11.0" stroke="#2B2118" stroke-width="2" fill="none"/>
+<circle cx="375" cy="100" r="15" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<circle cx="375" cy="100" r="6.0" stroke="#2B2118" stroke-width="2" fill="none"/>
+<circle cx="342" cy="133" r="15" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<path d="M 336.5 127.5 L 347.5 138.5 M 347.5 127.5 L 336.5 138.5" stroke="#ADA291" stroke-width="2" stroke-linecap="round" fill="none"/>
+<circle cx="168" cy="165" r="34" fill="none" stroke="#C4B9A8" stroke-width="1.4"/>
+<circle cx="168" cy="165" r="24" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<circle cx="168" cy="165" r="15" fill="none" stroke="#ADA291" stroke-width="1.2"/>
+<circle cx="272" cy="165" r="34" fill="none" stroke="#C4B9A8" stroke-width="1.4"/>
+<circle cx="272" cy="165" r="24" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<circle cx="272" cy="165" r="15" fill="none" stroke="#ADA291" stroke-width="1.2"/>
+</g>
+<!-- L1: Gate -->
+<g>
+<rect x="40.0" y="279.0" width="27.0" height="24" rx="5" fill="#2B2118"/><text x="53.5" y="296.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">L1</text>
+<text x="77.0" y="300.0" class="k-title">Gate</text>
+<rect x="237.8" y="321.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="266.4" y="335.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="40.0" y="336.0" class="k-desc">First press opens.</text>
+<text x="40.0" y="358.0" class="k-desc">Next press closes.</text>
+<line x1="40" y1="312" x2="295" y2="312" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 295.0 312.0 L 378.4 307.9" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 295.0 312.0 L 378.4 307.9" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="378.4" cy="307.9" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- D-pad up: Pull both in -->
+<g>
+<rect x="40.0" y="377.0" width="67.0" height="24" rx="5" fill="#2B2118"/><text x="73.5" y="394.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">D-pad up</text>
+<text x="117.0" y="398.0" class="k-title">Pull both in</text>
+<text x="40.0" y="434.0" class="k-desc">Intake and transfer pull in.</text>
+<text x="40.0" y="456.0" class="k-desc">Options held: power +0.01</text>
+<line x1="40" y1="410" x2="295" y2="410" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 295.0 410.0 L 407.0 370.6" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 295.0 410.0 L 407.0 370.6" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="407.0" cy="370.6" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- D-pad down: Push both out -->
+<g>
+<rect x="40.0" y="477.0" width="83.3" height="24" rx="5" fill="#2B2118"/><text x="81.7" y="494.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">D-pad down</text>
+<text x="133.3" y="498.0" class="k-title">Push both out</text>
+<text x="40.0" y="534.0" class="k-desc">Intake and transfer push out.</text>
+<text x="40.0" y="556.0" class="k-desc">Options held: power −0.01</text>
+<line x1="40" y1="510" x2="295" y2="510" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 295.0 510.0 L 407.0 434.4" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 295.0 510.0 L 407.0 434.4" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="407.0" cy="434.4" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- R2: Feeder -->
+<g>
+<rect x="805.0" y="145.0" width="30.2" height="24" rx="5" fill="#2B2118"/><text x="820.1" y="162.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">R2</text>
+<text x="845.2" y="166.0" class="k-title">Feeder</text>
+<rect x="1016.1" y="187.0" width="43.9" height="20" rx="10" fill="#F2A81D" stroke="#2B2118" stroke-width="1.4"/><text x="1038.1" y="201.5" class="k-tag" text-anchor="middle" style="fill:#2B2118">Hold</text>
+<text x="805.0" y="202.0" class="k-desc">Squeeze to feed.</text>
+<text x="805.0" y="224.0" class="k-desc">Let go to stop.</text>
+<line x1="805" y1="178" x2="1060" y2="178" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 178.0 L 717.2 284.8" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 178.0 L 717.2 284.8" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="717.2" cy="284.8" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- R1: Launcher -->
+<g>
+<rect x="805.0" y="239.0" width="27.8" height="24" rx="5" fill="#2B2118"/><text x="818.9" y="256.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">R1</text>
+<text x="842.8" y="260.0" class="k-title">Launcher</text>
+<rect x="1002.8" y="281.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="295.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="805.0" y="296.0" class="k-desc">Press to spin up.</text>
+<text x="805.0" y="318.0" class="k-desc">Press again to stop.</text>
+<line x1="805" y1="272" x2="1060" y2="272" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 272.0 L 721.6 307.9" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 272.0 L 721.6 307.9" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="721.6" cy="307.9" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- Options: Launcher power -->
+<g>
+<rect x="805.0" y="335.0" width="58.8" height="24" rx="5" fill="#2B2118"/><text x="834.4" y="352.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">Options</text>
+<text x="873.8" y="356.0" class="k-title">Launcher power</text>
+<text x="805.0" y="392.0" class="k-desc">Hold, then tap D-pad up or</text>
+<text x="805.0" y="414.0" class="k-desc">down to change by 0.01.</text>
+<text x="805.0" y="436.0" class="k-desc">Starts at 0.70 (shown as</text>
+<text x="805.0" y="458.0" class="k-desc">Launcher Set Speed).</text>
+<line x1="805" y1="368" x2="1060" y2="368" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 368.0 L 661.1 335.4" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 368.0 L 661.1 335.4" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="661.1" cy="335.4" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- circle: Transfer reverse -->
+<g>
+<rect x="805.0" y="464.0" width="28" height="24" rx="5" fill="#2B2118"/><circle cx="819.0" cy="476" r="5.7" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+<text x="843.0" y="485.0" class="k-title">Transfer reverse</text>
+<rect x="1002.8" y="506.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="520.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="805.0" y="521.0" class="k-desc">Press to run backward.</text>
+<text x="805.0" y="543.0" class="k-desc">Press again to stop.</text>
+<line x1="805" y1="497" x2="1060" y2="497" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 497.0 L 731.9 420.0" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 497.0 L 731.9 420.0" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="731.9" cy="420.0" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- square: Transfer -->
+<g>
+<rect x="805.0" y="557.0" width="28" height="24" rx="5" fill="#2B2118"/><rect x="813.8" y="563.8" width="10.4" height="10.4" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+<text x="843.0" y="578.0" class="k-title">Transfer</text>
+<rect x="1002.8" y="599.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="613.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="805.0" y="614.0" class="k-desc">Press to start.</text>
+<text x="805.0" y="636.0" class="k-desc">Press again to stop.</text>
+<line x1="805" y1="590" x2="1060" y2="590" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 590.0 L 670.0 590.0 L 649.9 424.4" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 590.0 L 670.0 590.0 L 649.9 424.4" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="649.9" cy="424.4" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<rect x="40" y="650" width="1020" height="160" rx="12" fill="#FAF6EE" stroke="#C4B9A8" stroke-width="1"/>
+<text x="66.0" y="682.0" class="k-head">Key</text>
+<circle cx="75" cy="704" r="9" fill="#F2A81D" stroke="#2B2118" stroke-width="1.8"/>
+<text x="94.0" y="710.0" class="k-legend">Does something in this program</text>
+<circle cx="75" cy="728" r="9" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
+<text x="94.0" y="734.0" class="k-legend">Not used</text>
+<rect x="66.0" y="743.5" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="94.6" y="758.0" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="133.2" y="758.0" class="k-legend">Press to start, press again to stop</text>
+<rect x="66.0" y="767.5" width="43.9" height="20" rx="10" fill="#F2A81D" stroke="#2B2118" stroke-width="1.4"/><text x="87.9" y="782.0" class="k-tag" text-anchor="middle" style="fill:#2B2118">Hold</text>
+<text x="119.9" y="782.0" class="k-legend">Works only while you hold it</text>
+<line x1="416" y1="668" x2="416" y2="792" stroke="#C4B9A8" stroke-width="1"/>
+<text x="440.0" y="682.0" class="k-head">Good to know</text>
+<polygon points="446.0,699.5 450.3,702.0 450.3,707.0 446.0,709.5 441.7,707.0 441.7,702.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
+<text x="458.0" y="710.0" class="k-note">To change launcher power, hold Options first, then tap the D-pad.</text>
+<polygon points="446.0,720.5 450.3,723.0 450.3,728.0 446.0,730.5 441.7,728.0 441.7,723.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
+<text x="458.0" y="731.0" class="k-note">The D-pad never stops anything. To stop, use Square or Circle here and R1 or L1 on</text>
+<text x="458.0" y="752.0" class="k-note">gamepad 1.</text>
+<polygon points="446.0,762.5 450.3,765.0 450.3,770.0 446.0,772.5 441.7,770.0 441.7,765.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
+<text x="458.0" y="773.0" class="k-note">The turret moves to its start position when you press INIT. Keep hands clear.</text>
+<polygon points="446.0,783.5 450.3,786.0 450.3,791.0 446.0,793.5 441.7,791.0 441.7,786.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
+<text x="458.0" y="794.0" class="k-note">The lifter has no buttons yet.</text>
+<text x="40.0" y="836.0" class="k-src">Made from TwoController.java on 3 Dec 2026. Update this sheet when the button code changes.</text>
+<text x="1060.0" y="836.0" class="k-src" text-anchor="end">Page 2 of 2</text>
+</svg>
+</body>
+</html>
