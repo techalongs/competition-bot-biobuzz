@@ -779,6 +779,11 @@ def page_problems(p, program):
         problems.append(f'Page {n} ({role}) notes: they wrap to {lines} lines but only {room} fit '
                         f'(each line holds about 95 characters, and each note starts a new line). '
                         'Shorten or drop the least important note.')
+    for k, note in enumerate(p['notes']):
+        wrapped = note_lines(note)
+        if len(wrapped) > 1 and len(wrapped[-1].split()) == 1:
+            problems.append(f'Page {n} note {k + 1}: it wraps and leaves "{wrapped[-1]}" alone on its last '
+                            'line. Shorten it to fit one line (about 95 characters), or reword it.')
     if w(f'Gamepad {n} in the {program} program', 'k-sub') > 700:
         problems.append('The program name is too long for the page heading.')
     return problems

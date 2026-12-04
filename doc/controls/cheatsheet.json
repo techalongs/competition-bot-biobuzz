@@ -1,9 +1,9 @@
 {
   "about": "Wording for the gamepad cheat sheet (two-controller-cheatsheet.*). A GitHub workflow keeps it in step with TwoController.java on master; you can also edit it by hand. See README.md.",
   "program": "Two Controller TeleOp",
-  "source_commit": "7ce169408910ad7b84efa8d7dfab68d206ba4ff0",
-  "checked_commit": "7ce169408910ad7b84efa8d7dfab68d206ba4ff0",
-  "updated": "2026-12-03",
+  "source_commit": "c6f12dc6a6a84ea1083d9ddffeb4f19a7d671cfb",
+  "checked_commit": "c6f12dc6a6a84ea1083d9ddffeb4f19a7d671cfb",
+  "updated": "2026-12-04",
   "pages": [
     {
       "gamepad": 1,
@@ -72,7 +72,7 @@
       "notes": [
         "Robot mode: stick up drives toward the robot's front.",
         "Field mode: stick up always drives the same way across the field.",
-        "Gamepad 2 can also start the intake with its D-pad. R1 and L1 here still stop it.",
+        "Gamepad 2 also runs the intake while it holds its D-pad up or down.",
         "While reversing, R1 switches the intake straight to pulling in. L1 does the opposite."
       ]
     },
@@ -92,10 +92,10 @@
         },
         {
           "button": "dpad_up",
-          "title": "Quick start",
-          "tag": "none",
+          "title": "Load and spin",
+          "tag": "hold",
           "lines": [
-            "Starts the intake, transfer,",
+            "Runs the intake, transfer,",
             "and launcher.",
             "Options held: power +0.01"
           ],
@@ -103,8 +103,8 @@
         },
         {
           "button": "dpad_down",
-          "title": "Quick reverse",
-          "tag": "none",
+          "title": "Reverse all",
+          "tag": "hold",
           "lines": [
             "Runs the intake, transfer,",
             "and feeder backward.",
@@ -170,7 +170,7 @@
         }
       ],
       "notes": [
-        "The D-pad only starts things, and they keep running after you let go. Stop each one with its own button; the intake's are R1 and L1 on gamepad 1.",
+        "When you let go of the D-pad, anything that was already running keeps running.",
         "Launcher power starts at 0.70. The Driver Station shows it as Launcher Set Speed.",
         "The turret moves to its start position when you press INIT. Keep hands clear.",
         "The lifter has no buttons yet."
