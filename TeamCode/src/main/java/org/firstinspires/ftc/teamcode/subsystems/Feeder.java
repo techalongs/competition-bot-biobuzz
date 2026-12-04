@@ -31,7 +31,8 @@ public class Feeder extends SubsystemBase {
         feeders = new CRServoGroup(lFeeder, rFeeder);
     }
 
-    private void setState(FeederState newState) {
+    /** Sets the feeder to run forward (ON), backward (REVERSE) or not at all (OFF). */
+    public void setState(FeederState newState) {
         this.feeders.set(newState.power);
         this.state = newState;
     }

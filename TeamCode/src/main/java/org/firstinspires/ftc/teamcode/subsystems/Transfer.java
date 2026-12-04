@@ -34,7 +34,8 @@ public class Transfer {
         this.transfer = new MotorGroup(elevator, auger);
     }
 
-    private void setState(TransferState newState) {
+    /** Sets the transfer to run forward (ON), backward (REVERSE) or not at all (OFF). */
+    public void setState(TransferState newState) {
         this.transfer.set(newState.power);
         this.state = newState;
     }

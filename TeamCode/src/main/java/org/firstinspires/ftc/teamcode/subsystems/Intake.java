@@ -37,7 +37,8 @@ public class Intake extends SubsystemBase {
         intake = new MotorGroup(rightIntake, leftIntake);
     }
 
-    private void setState(IntakeState newState) {
+    /** Sets the intake to run forward (ON), backward (REVERSE) or not at all (OFF). */
+    public void setState(IntakeState newState) {
         this.intake.set(newState.power);
         this.state = newState;
     }

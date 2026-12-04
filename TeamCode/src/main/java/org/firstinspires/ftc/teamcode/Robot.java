@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.CommandBase;
 import com.seattlesolvers.solverslib.command.DeferredCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
@@ -100,6 +101,68 @@ public class Robot {
 
     public Command decreaseLauncherSpeed() {
         return new InstantCommand(launcher::decreaseShootPower);
+    }
+
+    /**
+     * Pulls in with the intake and transfer and spins up the launcher, until the command is
+     * cancelled. Bind it with {@code whenHeld} so that happens when the button is let go.
+     * Each mechanism then goes back to what it was doing before, so a launcher started with
+     * its own button keeps spinning. If another button changed a mechanism in the meantime,
+     * that mechanism is left as it is.
+     */
+    public Command loadAndSpinUp() {
+        return new CommandBase() {
+            private Intake.IntakeState intakeBefore;
+            private Transfer.TransferState transferBefore;
+            private boolean launcherWasRunning;
+
+            @Override
+            public void initialize() {
+                intakeBefore = intake.getIntakeState();
+                transferBefore = transfer.getTransferState();
+                launcherWasRunning = launcher.isRunning();
+                intake.start();
+                transfer.start();
+                launcher.startLauncher();
+            }
+
+            @Override
+            public void end(boolean interrupted) {
+                if (intake.getIntakeState() == Intake.IntakeState.ON) intake.setState(intakeBefore);
+                if (transfer.getTransferState() == Transfer.TransferState.ON) transfer.setState(transferBefore);
+                if (launcher.isRunning() && !launcherWasRunning) launcher.stopLauncher();
+            }
+        };
+    }
+
+    /**
+     * Runs the transfer, intake and feeder backward, until the command is cancelled. Bind it
+     * with {@code whenHeld} so that happens when the button is let go. Each mechanism then
+     * goes back to what it was doing before, unless another button changed it in the meantime.
+     */
+    public Command ejectAll() {
+        return new CommandBase() {
+            private Transfer.TransferState transferBefore;
+            private Intake.IntakeState intakeBefore;
+            private Feeder.FeederState feederBefore;
+
+            @Override
+            public void initialize() {
+                transferBefore = transfer.getTransferState();
+                intakeBefore = intake.getIntakeState();
+                feederBefore = feeder.getFeederState();
+                transfer.eject();
+                intake.eject();
+                feeder.eject();
+            }
+
+            @Override
+            public void end(boolean interrupted) {
+                if (transfer.getTransferState() == Transfer.TransferState.REVERSE) transfer.setState(transferBefore);
+                if (intake.getIntakeState() == Intake.IntakeState.REVERSE) intake.setState(intakeBefore);
+                if (feeder.getFeederState() == Feeder.FeederState.REVERSE) feeder.setState(feederBefore);
+            }
+        };
     }
 
     public Command resetTurret() {
