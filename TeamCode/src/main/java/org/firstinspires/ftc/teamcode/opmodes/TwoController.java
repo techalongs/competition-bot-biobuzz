@@ -78,14 +78,6 @@ public class TwoController extends OpMode {
                         () -> (robot.getIntakeState() == Intake.IntakeState.REVERSE)
                 ));
 
-        // Transfer Start/Stop Button
-        driver2.getGamepadButton(GamepadKeys.Button.CROSS)
-                .whenPressed(new ConditionalCommand(
-                        robot.stopTransfer(),
-                        robot.startTransfer(),
-                        () -> (robot.getTransferState() == Transfer.TransferState.ON)
-                ));
-
         // Transfer Eject Start/Stop Button
         driver2.getGamepadButton(GamepadKeys.Button.CIRCLE)
                 .whenPressed(new ConditionalCommand(
@@ -140,22 +132,30 @@ public class TwoController extends OpMode {
                 ));
 
         // Lifter Raise/Lower Button
-        driver2.getGamepadButton(GamepadKeys.Button.CROSS)
+        driver2.getGamepadButton(GamepadKeys.Button.SQUARE)
                 .whenPressed(new ConditionalCommand(
                         robot.raiseLifter(),
                         robot.lowerLifter(),
                         () -> (robot.isLifterDown())
                 ));
 
-        // Gate Open/Close Button
-        driver2.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .whenPressed(new ConditionalCommand(
-                        robot.closeGate(),
-                        robot.openGate(),
-                        () -> (robot.getGatePosition() == Lifter.GatePosition.OPEN)
-                ));
+        BooleanSupplier LBHeld = () -> driver2.getButton(GamepadKeys.Button.LEFT_BUMPER);
 
-        //lifter
+        // Gate Open/Close Button (with Left Bumper Held) / Transfer Start/Stop Button
+        driver2.getGamepadButton(GamepadKeys.Button.CROSS)
+                .whenPressed(new ConditionalCommand(
+                        new ConditionalCommand(
+                                robot.closeGate(),
+                                robot.openGate(),
+                                () -> (robot.getGatePosition() == Lifter.GatePosition.OPEN)
+                        ),
+                        new ConditionalCommand(
+                                robot.stopTransfer(),
+                                robot.startTransfer(),
+                                () -> (robot.getTransferState() == Transfer.TransferState.ON)
+                        ),
+                        LBHeld
+                ));
 
         // Telemetry
         telemetry.addData("Status", "Initialized");
