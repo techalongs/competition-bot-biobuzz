@@ -63,12 +63,21 @@ public class Auto extends OpMode {
     public void start() {
         TransferData.ALLIANCE = autoType[1];
 
-        follower.setPose(Poses.START_POSE.pose);
+        follower.setPose(Poses.START.pose);
         follower.update();
+
+        CommandScheduler.getInstance().schedule(new AutoCommand(robot, follower));
     }
 
     @Override
     public void loop() {
+        follower.update();
+        CommandScheduler.getInstance().run();
 
+        telemetry.addData("X", follower.pose().x());
+        telemetry.addData("Y", follower.pose().y());
+        telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("Follower Mode", follower.mode());
+        telemetry.update();
     }
 }

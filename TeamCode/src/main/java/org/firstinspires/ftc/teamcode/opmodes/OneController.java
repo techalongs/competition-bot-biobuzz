@@ -112,9 +112,10 @@ public class OneController extends OpMode {
 
         robot.drive(driveState, driver1, limiter);
 
-        telemetry = robot.getTelemetry();
+        telemetry.addData("Alliance", TransferData.ALLIANCE);
         telemetry.addData("Drive Mode", driveState);
         telemetry.addData("Drive Limiter", limiter);
+        robot.getTelemetry();
         telemetry.update();
     }
 

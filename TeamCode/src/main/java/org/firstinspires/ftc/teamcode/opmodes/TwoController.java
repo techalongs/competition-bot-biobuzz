@@ -139,6 +139,14 @@ public class TwoController extends OpMode {
                         () -> (robot.isLauncherActive())
                 ));
 
+        // Lifter Raise/Lower Button
+        driver2.getGamepadButton(GamepadKeys.Button.CROSS)
+                .whenPressed(new ConditionalCommand(
+                        robot.raiseLifter(),
+                        robot.lowerLifter(),
+                        () -> (robot.isLifterDown())
+                ));
+
         // Gate Open/Close Button
         driver2.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(new ConditionalCommand(
@@ -188,9 +196,10 @@ public class TwoController extends OpMode {
 
         robot.drive(driveState, driver1, limiter);
 
-        telemetry = robot.getTelemetry();
+        telemetry.addData("Alliance", TransferData.ALLIANCE);
         telemetry.addData("Drive Mode", driveState);
         telemetry.addData("Drive Limiter", limiter);
+        robot.getTelemetry();
         telemetry.update();
     }
 

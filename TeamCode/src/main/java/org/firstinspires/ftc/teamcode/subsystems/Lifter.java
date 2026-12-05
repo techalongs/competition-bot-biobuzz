@@ -6,16 +6,19 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
+import org.firstinspires.ftc.teamcode.hardware.LimitSwitch;
+
 public class Lifter extends SubsystemBase {
     private final CRServo lifter;
     private final ServoEx kicker;
     private final ServoEx gate;
-    private final TouchSensor lifterTop;
-    private final TouchSensor lifterBottom;
+  
     // Remember what we commanded: reading the position back from the hardware
     // can be slightly off, so exact comparisons on it are unreliable. The gate
     // isn't moved until first commanded, so this starts as an assumption.
     private GatePosition gatePosition = GatePosition.CLOSE;
+    private final LimitSwitch top;
+    private final LimitSwitch bottom;
 
     public enum GatePosition {
         OPEN(0.4),
@@ -37,20 +40,16 @@ public class Lifter extends SubsystemBase {
         this.gate = new ServoEx(hardwareMap, gateName);
         this.gate.setInverted(false);
 
-        lifterTop = hardwareMap.get(TouchSensor.class, topSensorName);
-        lifterBottom = hardwareMap.get(TouchSensor.class, bottomSensorName);
+        this.top = new LimitSwitch(hardwareMap, topSensorName);
+        this.bottom = new LimitSwitch(hardwareMap, bottomSensorName);
     }
 
-    public void raiseLifter() {
-        while (!lifterTop.isPressed()) {
-            this.lifter.set(1);
-        }
+    public void raise() {
+        this.lifter.set(1);
     }
 
-    public void lowerLifter() {
-        while (!lifterBottom.isPressed()) {
-            this.lifter.set(0);
-        }
+    public void lower() {
+        this.lifter.set(0);
     }
 
     public void lowerStarter() {
@@ -78,4 +77,11 @@ public class Lifter extends SubsystemBase {
         return gatePosition;
     }
 
+    public double getLifterPower() {
+        return this.lifter.getRawPower();
+    }
+
+    public boolean[] getLimitSwitches() {
+        return new boolean[] {bottom.isPressed(), top.isPressed()};
+    }
 }
