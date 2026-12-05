@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
@@ -9,8 +10,13 @@ import org.firstinspires.ftc.teamcode.hardware.LimitSwitch;
 
 public class Lifter extends SubsystemBase {
     private final CRServo lifter;
-    private final ServoEx starter;
+    private final ServoEx kicker;
     private final ServoEx gate;
+  
+    // Remember what we commanded: reading the position back from the hardware
+    // can be slightly off, so exact comparisons on it are unreliable. The gate
+    // isn't moved until first commanded, so this starts as an assumption.
+    private GatePosition gatePosition = GatePosition.CLOSE;
     private final LimitSwitch top;
     private final LimitSwitch bottom;
 
@@ -24,18 +30,18 @@ public class Lifter extends SubsystemBase {
         }
     }
 
-    public Lifter(HardwareMap hardwareMap, String lifter, String starter, String gate, String top, String bottom) {
-        this.lifter = new CRServo(hardwareMap, lifter);
+    public Lifter(HardwareMap hardwareMap, String lifterName, String kickerName, String gateName, String topSensorName, String bottomSensorName) {
+        this.lifter = new CRServo(hardwareMap, lifterName);
         this.lifter.setInverted(false);
 
-        this.starter = new ServoEx(hardwareMap, starter);
-        this.starter.setInverted(false);
+        this.kicker = new ServoEx(hardwareMap, kickerName);
+        this.kicker.setInverted(false);
 
-        this.gate = new ServoEx(hardwareMap, gate);
+        this.gate = new ServoEx(hardwareMap, gateName);
         this.gate.setInverted(false);
 
-        this.top = new LimitSwitch(hardwareMap, top);
-        this.bottom = new LimitSwitch(hardwareMap, bottom);
+        this.top = new LimitSwitch(hardwareMap, topSensorName);
+        this.bottom = new LimitSwitch(hardwareMap, bottomSensorName);
     }
 
     public void raise() {
@@ -47,24 +53,28 @@ public class Lifter extends SubsystemBase {
     }
 
     public void lowerStarter() {
-        this.starter.set(0.5);
+        this.kicker.set(0.5);
     }
 
     public void raiseStarter() {
-        this.starter.set(0);
+        this.kicker.set(0);
+    }
+
+    private void setGate(GatePosition position) {
+        this.gate.set(position.pos);
+        this.gatePosition = position;
     }
 
     public void openGate() {
-        this.gate.set(GatePosition.OPEN.pos);
+        setGate(GatePosition.OPEN);
     }
 
     public void closeGate() {
-        this.gate.set(GatePosition.CLOSE.pos);
+        setGate(GatePosition.CLOSE);
     }
 
     public GatePosition getGatePosition() {
-        return (this.gate.getRawPosition() == GatePosition.OPEN.pos) ?
-                GatePosition.OPEN : GatePosition.CLOSE;
+        return gatePosition;
     }
 
     public double getLifterPower() {

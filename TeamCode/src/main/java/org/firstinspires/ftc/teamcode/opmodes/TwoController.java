@@ -1,23 +1,28 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Lifter;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
+import java.util.List;
+import java.util.function.BooleanSupplier;
+
 @TeleOp(name = "Two Controller TeleOp")
 public class TwoController extends OpMode {
+    private List<LynxModule> hubs;
     private Robot robot;
     private GamepadEx driver1;
     private GamepadEx driver2;
@@ -26,6 +31,14 @@ public class TwoController extends OpMode {
 
     @Override
     public void init() {
+        // Bulk reads: one read per hub per loop returns all encoder, velocity,
+        // digital, and analog values. MANUAL means the values stay cached until
+        // clearBulkCache() is called at the top of loop().
+        hubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : hubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+
         robot = new Robot(hardwareMap, telemetry);
         driver1 = new GamepadEx(gamepad1);
         driver2 = new GamepadEx(gamepad2);
@@ -66,7 +79,7 @@ public class TwoController extends OpMode {
                 ));
 
         // Transfer Start/Stop Button
-        driver2.getGamepadButton(GamepadKeys.Button.SQUARE)
+        driver2.getGamepadButton(GamepadKeys.Button.CROSS)
                 .whenPressed(new ConditionalCommand(
                         robot.stopTransfer(),
                         robot.startTransfer(),
@@ -81,27 +94,42 @@ public class TwoController extends OpMode {
                         () -> (robot.getTransferState() == Transfer.TransferState.REVERSE)
                 ));
 
-        // Intake + Transfer Start Button
-        driver2.getGamepadButton(GamepadKeys.Button.DPAD_UP)
-                .whenPressed(new SequentialCommandGroup(
-                        robot.startIntake(),
-                        robot.startTransfer()
-                ));
-
-        // Intake + Transfer Eject Button
-        driver2.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
-                .whenPressed(new SequentialCommandGroup(
-                        robot.ejectTransfer(),
-                        robot.ejectIntake()
-                ));
-
-        // Feeder Start/Stop Button
-        new Trigger(() -> driver2.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.5)
-                .whenActive(new ConditionalCommand(
+        // Feeder Eject Start/Stop Button
+        driver2.getGamepadButton(GamepadKeys.Button.TRIANGLE)
+                .whenPressed(new ConditionalCommand(
                         robot.stopFeeder(),
-                        robot.startFeeder(),
-                        () -> (robot.isFeederActive())
+                        robot.ejectFeeder(),
+                        () -> (robot.getFeederState() == Feeder.FeederState.REVERSE)
                 ));
+
+        // DPad Up/Down: alone they run mechanisms only while held (whenHeld cancels
+        // the command on release, which puts things back the way they were); with
+        // Options held they change launcher speed by 0.01 instead. Options is checked
+        // once, when the DPad is pressed, so releasing the buttons in either order
+        // does nothing extra.
+        BooleanSupplier optionsHeld = () -> driver2.getButton(GamepadKeys.Button.OPTIONS);
+
+        // DPad Up: Launcher Speed + (with Options) / Intake + Transfer + Flywheel while held
+        driver2.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+                .whenHeld(new ConditionalCommand(
+                        robot.increaseLauncherSpeed(),
+                        robot.loadAndSpinUp(),
+                        optionsHeld
+                ));
+
+        // DPad Down: Launcher Speed - (with Options) / Transfer + Intake + Feeder Eject while held
+        driver2.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
+                .whenHeld(new ConditionalCommand(
+                        robot.decreaseLauncherSpeed(),
+                        robot.ejectAll(),
+                        optionsHeld
+                ));
+
+        // Feeder runs while Right Trigger is held
+        new Trigger(triggerPressed(driver2, GamepadKeys.Trigger.RIGHT_TRIGGER))
+                .whenActive(robot.startFeeder())
+                .whenInactive(robot.stopFeeder());
+
 
         // Launcher Start/Stop Button
         driver2.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
@@ -127,14 +155,41 @@ public class TwoController extends OpMode {
                         () -> (robot.getGatePosition() == Lifter.GatePosition.OPEN)
                 ));
 
+        //lifter
+
         // Telemetry
         telemetry.addData("Status", "Initialized");
         telemetry.addData("Drive Mode", driveState);
         telemetry.update();
     }
 
+    // Analog trigger thresholds: counts as pressed above PRESS, and only counts as
+    // released again below RELEASE, so a half-squeezed trigger hovering near one
+    // value can't make the mechanism flicker on and off.
+    private static final double TRIGGER_PRESS = 0.5;
+    private static final double TRIGGER_RELEASE = 0.2;
+
+    private static BooleanSupplier triggerPressed(final GamepadEx gamepad, final GamepadKeys.Trigger trigger) {
+        return new BooleanSupplier() {
+            private boolean pressed = false;
+
+            @Override
+            public boolean getAsBoolean() {
+                double value = gamepad.getTrigger(trigger);
+                if (value > TRIGGER_PRESS) pressed = true;
+                else if (value < TRIGGER_RELEASE) pressed = false;
+                return pressed;
+            }
+        };
+    }
+
     @Override
     public void loop() {
+        // Must run first: drop last loop's cached values so this loop reads fresh ones
+        for (LynxModule hub : hubs) {
+            hub.clearBulkCache();
+        }
+
         CommandScheduler.getInstance().run();
         driver1.readButtons();
         driver2.readButtons();
