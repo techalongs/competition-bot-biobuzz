@@ -246,7 +246,7 @@ public class Robot {
         telemetry.addData("Feeder Power", feeder.getPower());
         telemetry.addLine("--------------------");
         telemetry.addData("Lifter Power", lifter.getLifterPower());
-        telemetry.addData("Lifter Limit Switches", lifter.getGatePosition());
+        telemetry.addData("Lifter Limit Switches", Arrays.toString(lifter.getLimitSwitches()));
         telemetry.addData("Gate Position", lifter.getGatePosition());
     }
 }
