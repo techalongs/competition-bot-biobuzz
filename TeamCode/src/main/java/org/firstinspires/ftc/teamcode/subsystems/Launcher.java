@@ -32,7 +32,7 @@ public class Launcher extends SubsystemBase {
     private final LogitechCamera camera;
 
     public enum SwitcherPosition {
-        POLLEN(0),
+        POLLEN(0.25),
         NECTAR(0.8);
 
         final double pos;
