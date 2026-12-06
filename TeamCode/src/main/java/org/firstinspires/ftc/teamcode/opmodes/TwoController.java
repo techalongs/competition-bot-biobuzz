@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Lifter;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
@@ -131,15 +132,23 @@ public class TwoController extends OpMode {
                         () -> (robot.isLauncherActive())
                 ));
 
-        // Lifter Raise/Lower Button
+        BooleanSupplier LBHeld = () -> driver2.getButton(GamepadKeys.Button.LEFT_BUMPER);
+
+        // Switcher Position Toggle (with Left Bumper Held) / Lifter Raise/Lower Button
         driver2.getGamepadButton(GamepadKeys.Button.SQUARE)
                 .whenPressed(new ConditionalCommand(
-                        robot.raiseLifter(),
-                        robot.lowerLifter(),
-                        () -> (robot.isLifterDown())
+                        new ConditionalCommand(
+                                robot.setSwitcher(Launcher.SwitcherPosition.POLLEN),
+                                robot.setSwitcher(Launcher.SwitcherPosition.NECTAR),
+                                () -> (robot.getSwitcherPosition() == Launcher.SwitcherPosition.NECTAR)
+                        ),
+                        new ConditionalCommand(
+                                robot.raiseLifter(),
+                                robot.lowerLifter(),
+                                () -> (robot.isLifterDown())
+                        ),
+                        LBHeld
                 ));
-
-        BooleanSupplier LBHeld = () -> driver2.getButton(GamepadKeys.Button.LEFT_BUMPER);
 
         // Gate Open/Close Button (with Left Bumper Held) / Transfer Start/Stop Button
         driver2.getGamepadButton(GamepadKeys.Button.CROSS)
