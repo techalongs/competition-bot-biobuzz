@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.opmodes.TransferData.ALLIANCE;
-
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
@@ -10,8 +8,6 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.teamcode.hardware.LogitechCamera;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
-
-import java.util.Comparator;
 
 public class Launcher extends SubsystemBase {
     private static final double DEFAULT_SHOOT_POWER = 0.7; // ~0.18 = flower, ~0.5 = hive
@@ -105,11 +101,13 @@ public class Launcher extends SubsystemBase {
 
     public AprilTagClusterDetection getCluster() {
         // Get closest cluster that pertains to our alliance
-        return camera.getDetections().stream()
-                .map(d -> (AprilTagClusterDetection) d)
-                .filter(c -> !c.metadata.name.contains(ALLIANCE)) // In alliance
-                .min(Comparator.comparingDouble(c -> c.ftcPose.y)) // Closest
-                .orElse(null);
+//        return camera.getDetections().stream()
+//                .map(d -> (AprilTagClusterDetection) d)
+//                .filter(c -> !c.metadata.name.contains(ALLIANCE)) // In alliance
+//                .min(Comparator.comparingDouble(c -> c.ftcPose.y)) // Closest
+//                .orElse(null);
+
+        return null;
     }
 
     public void resetTurret() {

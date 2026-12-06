@@ -49,6 +49,7 @@ public class TwoController extends OpMode {
 
         // Initialize turret
         CommandScheduler.getInstance().schedule(robot.resetTurret());
+        CommandScheduler.getInstance().schedule(robot.setSwitcher(Launcher.SwitcherPosition.POLLEN));
 
         // Drive State Button
         driver1.getGamepadButton(GamepadKeys.Button.TOUCHPAD)
