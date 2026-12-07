@@ -4,7 +4,9 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 
 public enum Poses {
-    START_POSE(0, 0, 0);
+    START(56, 10, 90),
+    CONTROL(26, 16, 90),
+    PARK(13, 95, 90);
 
     private final PoseFactory factory = PoseFactory.radians();
     Pose pose;

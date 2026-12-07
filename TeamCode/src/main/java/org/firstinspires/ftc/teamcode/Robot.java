@@ -2,13 +2,14 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.CommandBase;
 import com.seattlesolvers.solverslib.command.DeferredCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.LambdaCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.hardware.NewIMU;
-import org.firstinspires.ftc.teamcode.opmodes.TransferData;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -16,7 +17,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Lifter;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
-import java.util.List;
+import java.util.Arrays;
+import java.util.Collections;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
 public class Robot {
@@ -39,7 +41,7 @@ public class Robot {
         launcher = new Launcher(hardwareMap, "flywheel", "turret", "switcher", "webcam");
         // launcher.setDefaultCommand(autoaim()); TODO: Fix
 
-        lifter = new Lifter(hardwareMap, "lifter", "starter", "gate");
+        lifter = new Lifter(hardwareMap, "lifterLifter", "lifterKicker", "lifterGate", "lifterUp", "lifterDown");
 
         this.telemetry = telemetry;
     }
@@ -70,6 +72,10 @@ public class Robot {
         return new InstantCommand(feeder::stop);
     }
 
+    public Command ejectFeeder() {
+        return new InstantCommand(feeder::eject);
+    }
+
     public Command startTransfer() {
         return new InstantCommand(transfer::start);
     }
@@ -90,6 +96,76 @@ public class Robot {
         return new InstantCommand(launcher::stopLauncher);
     }
 
+    public Command increaseLauncherSpeed() {
+        return new InstantCommand(launcher::increaseShootPower);
+    }
+
+    public Command decreaseLauncherSpeed() {
+        return new InstantCommand(launcher::decreaseShootPower);
+    }
+
+    /**
+     * Pulls in with the intake and transfer and spins up the launcher, until the command is
+     * cancelled. Bind it with {@code whenHeld} so that happens when the button is let go.
+     * Each mechanism then goes back to what it was doing before, so a launcher started with
+     * its own button keeps spinning. If another button changed a mechanism in the meantime,
+     * that mechanism is left as it is.
+     */
+    public Command loadAndSpinUp() {
+        return new CommandBase() {
+            private Intake.IntakeState intakeBefore;
+            private Transfer.TransferState transferBefore;
+            private boolean launcherWasRunning;
+
+            @Override
+            public void initialize() {
+                intakeBefore = intake.getIntakeState();
+                transferBefore = transfer.getTransferState();
+                launcherWasRunning = launcher.isRunning();
+                intake.start();
+                transfer.start();
+                launcher.startLauncher();
+            }
+
+            @Override
+            public void end(boolean interrupted) {
+                if (intake.getIntakeState() == Intake.IntakeState.ON) intake.setState(intakeBefore);
+                if (transfer.getTransferState() == Transfer.TransferState.ON) transfer.setState(transferBefore);
+                if (launcher.isRunning() && !launcherWasRunning) launcher.stopLauncher();
+            }
+        };
+    }
+
+    /**
+     * Runs the transfer, intake and feeder backward, until the command is cancelled. Bind it
+     * with {@code whenHeld} so that happens when the button is let go. Each mechanism then
+     * goes back to what it was doing before, unless another button changed it in the meantime.
+     */
+    public Command ejectAll() {
+        return new CommandBase() {
+            private Transfer.TransferState transferBefore;
+            private Intake.IntakeState intakeBefore;
+            private Feeder.FeederState feederBefore;
+
+            @Override
+            public void initialize() {
+                transferBefore = transfer.getTransferState();
+                intakeBefore = intake.getIntakeState();
+                feederBefore = feeder.getFeederState();
+                transfer.eject();
+                intake.eject();
+                feeder.eject();
+            }
+
+            @Override
+            public void end(boolean interrupted) {
+                if (transfer.getTransferState() == Transfer.TransferState.REVERSE) transfer.setState(transferBefore);
+                if (intake.getIntakeState() == Intake.IntakeState.REVERSE) intake.setState(intakeBefore);
+                if (feeder.getFeederState() == Feeder.FeederState.REVERSE) feeder.setState(feederBefore);
+            }
+        };
+    }
+
     public Command resetTurret() {
         return new InstantCommand(launcher::resetTurret);
     }
@@ -99,11 +175,27 @@ public class Robot {
             AprilTagClusterDetection cluster = launcher.getCluster();
             if (cluster == null) return new InstantCommand();
             return new InstantCommand(() -> launcher.aim(cluster));
-        }, List.of(launcher));
+        }, Collections.singletonList(launcher));
     }
 
     public Command setSwitcher(Launcher.SwitcherPosition position) {
         return new InstantCommand(() -> launcher.setPosition(position));
+    }
+
+    public Command raiseLifter() {
+        return new LambdaCommand()
+                .setExecute(() -> {
+                    lifter.raiseStarter();
+                    lifter.raise();
+                })
+                .setIsFinished(() -> lifter.getLimitSwitches()[1])
+                .setEnd(lifter::lowerStarter);
+    }
+
+    public Command lowerLifter() {
+        return new LambdaCommand()
+                .setExecute(lifter::lower)
+                .setIsFinished(() -> lifter.getLimitSwitches()[0]);
     }
 
     public Command openGate() {
@@ -118,27 +210,33 @@ public class Robot {
         return intake.getIntakeState();
     }
 
-    public boolean isFeederActive() {
-        return feeder.getPower() != 0;
+    public Feeder.FeederState getFeederState() {
+        return feeder.getFeederState();
     }
     public Transfer.TransferState getTransferState() {
         return transfer.getTransferState();
     }
 
     public boolean isLauncherActive() {
-        return launcher.getPower() != 0;
+        return launcher.isRunning();
     }
 
     public Launcher.SwitcherPosition getSwitcherPosition() {
         return launcher.getSwitcherPosition();
     }
 
+    public boolean isLifterDown() {
+        return lifter.getLimitSwitches()[0];
+    }
+
     public Lifter.GatePosition getGatePosition() {
         return lifter.getGatePosition();
     }
 
-    public Telemetry getTelemetry() {
+    public void getTelemetry() {
+        telemetry.addLine("--------------------");
         telemetry.addData("Launcher Power", launcher.getPower());
+        telemetry.addData("Launcher Set Speed", launcher.getShootPower());
         telemetry.addData("Switcher Position", launcher.getSwitcherPosition());
         telemetry.addData("Turret Angle", launcher.getAngle());
         telemetry.addData("Detection Angle", launcher.getClusterAngle());
@@ -147,9 +245,8 @@ public class Robot {
         telemetry.addData("Transfer State", transfer.getTransferState());
         telemetry.addData("Feeder Power", feeder.getPower());
         telemetry.addLine("--------------------");
+        telemetry.addData("Lifter Power", lifter.getLifterPower());
+        telemetry.addData("Lifter Limit Switches", Arrays.toString(lifter.getLimitSwitches()));
         telemetry.addData("Gate Position", lifter.getGatePosition());
-        telemetry.addLine("--------------------");
-        telemetry.addData("Alliance", TransferData.ALLIANCE);
-        return telemetry;
     }
 }

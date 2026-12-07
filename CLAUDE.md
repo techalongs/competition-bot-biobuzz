@@ -57,7 +57,13 @@ opmodes/  (TeleOp/Auto OpModes)  ──>  Robot  ──>  subsystems/  ──>  
 
 - **`robot-log-diagnosis`**: pulls robot logs over adb and traces a crash, hang, disconnect, brownout, or slow loop to the line of team code. Single-file Java scripts run with `java`.
 - **`mechanism-calc`**: gear ratios, flywheel speed and range, motor torque and current margin, and encoder velocity setpoints, from a tested calculator instead of mental arithmetic. Single-file Java run with `java`.
-- **`ftc-docs-refresh`**: refreshes the local copies of official FTC documents in `doc/ftc-rules/` (the Team Q&A and the Competition Manual). The only team tool written in Python: the Q&A script needs Python 3.9+, the manual script 3.13+, standard library only. Run it after each Thursday Team Update or when `ftc-rules-expert` reports a copy is missing or behind.
+- **`ftc-docs-refresh`**: refreshes the local copies of official FTC documents in `doc/ftc-rules/` (the Team Q&A and the Competition Manual). Written in Python: the Q&A script needs Python 3.9+, the manual script 3.13+, standard library only. Run it after each Thursday Team Update or when `ftc-rules-expert` reports a copy is missing or behind.
+
+## Gamepad cheat sheet (`doc/controls/`)
+
+A printable sheet of the `TwoController` button bindings for the drive team. The wording lives in `doc/controls/cheatsheet.json`; `doc/controls/generator/render.py` lays out and draws the HTML, PDF, and page PNGs from it. Never edit those outputs by hand.
+
+The `Controls cheat sheet` workflow (`.github/workflows/controls-cheatsheet.yml`) keeps the sheet current. It runs on pushes to master that change `TwoController.java`, `Robot.java`, or a subsystem, uses Claude through the Anthropic API (`generator/update.py`, secret `ANTHROPIC_API_KEY`) to update `cheatsheet.json`, redraws the sheet, and commits the result. When you change bindings, you don't need to touch the sheet; to fix wording, edit `cheatsheet.json`. The generator is Python 3.13 with the packages in `generator/requirements.txt`, plus Chrome and poppler; see `doc/controls/README.md`.
 
 ## Rules documents (`doc/ftc-rules/`)
 

@@ -10,6 +10,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Lifter;
@@ -59,7 +60,7 @@ public class OneController extends OpMode {
                 .whenPressed(new ConditionalCommand(
                         robot.stopFeeder(),
                         robot.startFeeder(),
-                        () -> (robot.isFeederActive())
+                        () -> (robot.getFeederState() != Feeder.FeederState.OFF)
                 ));
 
         // Launcher Start/Stop Button
@@ -111,9 +112,10 @@ public class OneController extends OpMode {
 
         robot.drive(driveState, driver1, limiter);
 
-        telemetry = robot.getTelemetry();
+        telemetry.addData("Alliance", TransferData.ALLIANCE);
         telemetry.addData("Drive Mode", driveState);
         telemetry.addData("Drive Limiter", limiter);
+        robot.getTelemetry();
         telemetry.update();
     }
 
