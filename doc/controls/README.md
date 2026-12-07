@@ -2,26 +2,35 @@
 
 What every button does in the **Two Controller TeleOp** program, one page per gamepad.
 
-- [Page 1: Driver (gamepad 1)](two-controller-cheatsheet-page1-driver.png)
-- [Page 2: Operator (gamepad 2)](two-controller-cheatsheet-page2-operator.png)
-- [Both pages as a PDF, for printing](two-controller-cheatsheet.pdf) (US Letter, landscape)
-- [The same wording as text](two-controller-cheatsheet.md), for reading on GitHub or searching
+Each branch has its own sheet, matching the code on that branch. Use the one for the branch that is on the robot.
+
+| Branch | PDF, for printing (US Letter, landscape) | Page 1: Driver (gamepad 1) | Page 2: Operator (gamepad 2) |
+|---|---|---|---|
+| `master` | [controls.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/master/controls.pdf) | [controls-1.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/master/controls-1.png) | [controls-2.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/master/controls-2.png) |
+| `eleanor` | [controls.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/eleanor/controls.pdf) | [controls-1.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/eleanor/controls-1.png) | [controls-2.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/eleanor/controls-2.png) |
+| `anna` | [controls.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/anna/controls.pdf) | [controls-1.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/anna/controls-1.png) | [controls-2.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/anna/controls-2.png) |
+
+These links always show the newest sheet for the branch. A link doesn't work until the workflow below has run on that branch at least once.
+
+The same wording as text, for reading on GitHub or searching: [`controls.md`](controls.md) (this branch's copy).
+
+The PDF and images are not kept in git. They are published to the team's public file store, next to each branch's `latest.apk`, so merging branches doesn't cause conflicts in files nobody can merge by hand.
 
 ## It updates itself
 
-When a change to the button code (in `TwoController.java`, `Robot.java` or a subsystem) is pushed to **master**, **eleanor** or **anna**, a GitHub workflow asks Claude to read the change and update the sheet, then redraws it and commits the new version to the same branch. It usually takes a few minutes. Print a fresh copy after that; the footer of each page shows which commit it was made from.
+When a change to the button code (in `TwoController.java`, `Robot.java` or a subsystem) is pushed to **master**, **eleanor** or **anna**, a GitHub workflow asks Claude to read the change and update the sheet, then redraws it, publishes the new PDF and images at the links above, and commits the new wording (`cheatsheet.json` and `controls.md`) to the same branch. It usually takes a few minutes. Print a fresh copy after that; the footer of each page shows which commit it was made from.
 
-Each of those branches has its own sheet, matching the code on that branch, so make sure you print from the branch that is on the robot. Changes on any other branch don't update a sheet until they're merged into one of the three. To add a branch, list it in the two places marked in `.github/workflows/controls-cheatsheet.yml`.
+Changes on any other branch don't update a sheet until they're merged into one of the three. To add a branch, list it in the two places marked in `.github/workflows/controls-cheatsheet.yml` and add a row to the table above.
 
 The workflow only runs on a branch that already contains it and `doc/controls/generator`, so merge those in first.
 
-When two of these branches are merged, the sheet files can conflict. Keep either side's copies; the workflow rechecks the sheet against the merged code and redraws it after the merge is pushed.
+When two of these branches are merged, `cheatsheet.json` and `controls.md` can conflict. Keep either side's copies; the workflow rechecks the sheet against the merged code and redraws it after the merge is pushed.
 
-If the update fails, the old sheet stays as it was and GitHub opens an issue called **Controls cheat sheet needs attention (branch name)** with a link to the failed run. The next run on that branch that works closes it.
+If the update fails, GitHub opens an issue called **Controls cheat sheet needs attention (branch name)** with a link to the failed run. The next run on that branch that works closes it.
 
 ## Fixing the wording yourself
 
-All the words on the sheet are in [`cheatsheet.json`](cheatsheet.json). Edit it and push to master, eleanor or anna; the workflow redraws the sheet without asking Claude. Next time the button code changes, Claude starts from your wording and keeps whatever is still correct.
+All the words on the sheet are in [`cheatsheet.json`](cheatsheet.json). Edit it and push to master, eleanor or anna; the workflow redraws and publishes the sheet without asking Claude. Next time the button code changes, Claude starts from your wording and keeps whatever is still correct.
 
 For each button there is:
 
@@ -35,15 +44,15 @@ To check your edit before pushing, run `python doc/controls/generator/render.py 
 
 ## How it works
 
-- `generator/render.py` lays out and draws the sheet from `cheatsheet.json`: the HTML page, the PDF (through Chrome), the PNGs (through poppler's `pdftoppm`) and the text version (`two-controller-cheatsheet.md`). It places every callout and line by itself and refuses to write anything that doesn't fit.
+- `generator/render.py` lays out and draws the sheet from `cheatsheet.json`: the HTML page, the PDF (through Chrome), the PNGs (through poppler's `pdftoppm`) and the text version (`controls.md`). The drawn files go to `doc/controls/out`, which git ignores. It places every callout and line by itself and refuses to write anything that doesn't fit.
 - `generator/update.py` sends the button code, the code changes and the current sheet to Claude (model `claude-opus-5-5`), checks Claude's answer with `render.py`, sends back anything that doesn't fit, and shows Claude the drawn pages for a final check. A typical run costs well under a dollar in API credit.
 - `generator/prompt.md` holds Claude's instructions: how to read the bindings, and how to write for the drive team.
-- `.github/workflows/controls-cheatsheet.yml` runs both on GitHub. It needs the repository secret `ANTHROPIC_API_KEY`.
+- `.github/workflows/controls-cheatsheet.yml` runs both on GitHub and uploads `controls.pdf`, `controls-1.png` and `controls-2.png`. It needs the repository secret `ANTHROPIC_API_KEY`, plus the S3 secrets and variables the APK build already uses.
 
 To run it on your own computer: `pip install -r doc/controls/generator/requirements.txt`, have Google Chrome and poppler installed (`brew install poppler` on a Mac), then:
 
 ```bash
-python doc/controls/generator/render.py              # redraw the sheet from cheatsheet.json
+python doc/controls/generator/render.py              # redraw the sheet from cheatsheet.json, into doc/controls/out
 ANTHROPIC_API_KEY=... python doc/controls/generator/update.py --force   # ask Claude to recheck it
 ```
 
