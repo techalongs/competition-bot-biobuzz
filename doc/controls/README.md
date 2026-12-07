@@ -8,15 +8,19 @@ What every button does in the **Two Controller TeleOp** program, one page per ga
 
 ## It updates itself
 
-When a change to the button code reaches **master** (in `TwoController.java`, `Robot.java` or a subsystem), a GitHub workflow asks Claude to read the change and update the sheet, then redraws it and commits the new version to master. It usually takes a few minutes. Print a fresh copy after that; the footer of each page shows which commit it was made from.
+When a change to the button code (in `TwoController.java`, `Robot.java` or a subsystem) is pushed to **master**, **eleanor** or **anna**, a GitHub workflow asks Claude to read the change and update the sheet, then redraws it and commits the new version to the same branch. It usually takes a few minutes. Print a fresh copy after that; the footer of each page shows which commit it was made from.
 
-Changes on other branches don't update the sheet until they're merged into master.
+Each of those branches has its own sheet, matching the code on that branch, so make sure you print from the branch that is on the robot. Changes on any other branch don't update a sheet until they're merged into one of the three. To add a branch, list it in the two places marked in `.github/workflows/controls-cheatsheet.yml`.
 
-If the update fails, the old sheet stays as it was and GitHub opens an issue called **Controls cheat sheet needs attention** with a link to the failed run. The next run that works closes it.
+The workflow only runs on a branch that already contains it and `doc/controls/generator`, so merge those in first.
+
+When two of these branches are merged, the sheet files can conflict. Keep either side's copies; the workflow rechecks the sheet against the merged code and redraws it after the merge is pushed.
+
+If the update fails, the old sheet stays as it was and GitHub opens an issue called **Controls cheat sheet needs attention (branch name)** with a link to the failed run. The next run on that branch that works closes it.
 
 ## Fixing the wording yourself
 
-All the words on the sheet are in [`cheatsheet.json`](cheatsheet.json). Edit it and push to master; the workflow redraws the sheet without asking Claude. Next time the button code changes, Claude starts from your wording and keeps whatever is still correct.
+All the words on the sheet are in [`cheatsheet.json`](cheatsheet.json). Edit it and push to master, eleanor or anna; the workflow redraws the sheet without asking Claude. Next time the button code changes, Claude starts from your wording and keeps whatever is still correct.
 
 For each button there is:
 

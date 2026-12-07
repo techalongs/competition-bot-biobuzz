@@ -1,12 +1,19 @@
 # Keeps the gamepad cheat sheet in doc/controls in step with the TeleOp button code.
 #
-# On a push to master that changes the control code, Claude (through the Anthropic API) reads
-# the change and updates doc/controls/cheatsheet.json; render.py redraws the HTML, PDF and
-# page images from it; and the result is committed back to master. A push that only edits
+# On a push to master, eleanor or anna that changes the control code, Claude (through the
+# Anthropic API) reads the change and updates doc/controls/cheatsheet.json; render.py redraws
+# the HTML, PDF and page images from it; and the result is committed back to the branch that
+# was pushed. Each branch keeps its own sheet, matching its own code. A push that only edits
 # cheatsheet.json by hand just redraws the sheet. See doc/controls/README.md.
 #
+# GitHub runs the copy of this file that is on the pushed branch, so a branch gets the sheet
+# only once this file and doc/controls/generator have been merged into it.
+#
 # If a run fails, the sheet is left as it was and an issue titled "Controls cheat sheet needs
-# attention" is opened (or commented on). The next successful run closes it.
+# attention (<branch>)" is opened (or commented on). The next successful run on that branch
+# closes it.
+#
+# To add a branch, add it to `branches` under `on.push` and to the list in the job's `if`.
 #
 # Required secret: ANTHROPIC_API_KEY (Settings > Secrets and variables > Actions).
 # Keep the code paths below in step with WATCHED in doc/controls/generator/update.py.
@@ -15,7 +22,7 @@ name: Controls cheat sheet
 
 on:
   push:
-    branches: [master]
+    branches: [master, eleanor, anna]
     paths:
       - 'TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/TwoController.java'
       - 'TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java'
@@ -35,25 +42,28 @@ permissions:
   contents: write   # commit the updated sheet
   issues: write     # report failures
 
-# One run at a time; a run waiting in line works from the newest master when it starts.
+# One run at a time per branch; a run waiting in line works from the newest commit on its
+# branch when it starts.
 concurrency:
-  group: controls-cheatsheet
+  group: controls-cheatsheet-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   update:
-    if: github.ref == 'refs/heads/master'
+    # Also stops a manual run (workflow_dispatch) started on some other branch or a tag.
+    if: github.ref_type == 'branch' && contains(fromJSON('["master", "eleanor", "anna"]'), github.ref_name)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      ISSUE_TITLE: Controls cheat sheet needs attention
+      BRANCH: ${{ github.ref_name }}
+      ISSUE_TITLE: Controls cheat sheet needs attention (${{ github.ref_name }})
 
     steps:
-      - name: Check out master
+      - name: Check out the branch
         uses: actions/checkout@v7
         with:
-          ref: master        # the newest master, which may already include an earlier run's commit
-          fetch-depth: 0     # update.py diffs against the commit the sheet was last checked at
+          ref: ${{ github.ref_name }}   # the newest commit on the branch, which may already include an earlier run's commit
+          fetch-depth: 0                # update.py diffs against the commit the sheet was last checked at
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -94,9 +104,9 @@ jobs:
           git commit -q -F "$msg"
           git show --stat --format='%s%n%n%b' HEAD
           for attempt in 1 2 3; do
-            git push -q origin HEAD:master && exit 0
-            echo "Push rejected (master moved); rebasing and trying again."
-            git pull -q --rebase origin master
+            git push -q origin "HEAD:refs/heads/$BRANCH" && exit 0
+            echo "Push rejected ($BRANCH moved); rebasing and trying again."
+            git pull -q --rebase origin "$BRANCH"
           done
           exit 1
 
@@ -109,7 +119,7 @@ jobs:
           gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number,title \
             --jq '.[] | select(.title == env.ISSUE_TITLE) | .number' |
           while read -r number; do
-            gh issue close "$number" --comment "Fixed: [this run]($run_url) brought the cheat sheet up to date with ${GITHUB_SHA::7}."
+            gh issue close "$number" --comment "Fixed: [this run]($run_url) brought the cheat sheet on \`$BRANCH\` up to date with ${GITHUB_SHA::7}."
           done
 
       - name: Open an issue about the failure
@@ -118,7 +128,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          body="The [cheat sheet update]($run_url) for commit ${GITHUB_SHA::7} failed, so the gamepad cheat sheet in \`doc/controls\` was left as it was and may not match the robot code.
+          body="The [cheat sheet update]($run_url) for commit ${GITHUB_SHA::7} on \`$BRANCH\` failed, so the gamepad cheat sheet in \`doc/controls\` on that branch was left as it was and may not match the robot code.
 
           Open the run and look at the step that failed. Common causes: the Anthropic API key is missing or out of credit, or the new controls don't fit on the page even after Claude's tries. Once it's fixed, re-run the failed job from the run page, or push again."
           number=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number,title \
