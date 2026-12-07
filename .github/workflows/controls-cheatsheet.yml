@@ -2,7 +2,7 @@
 #
 # On a push to master, eleanor or anna that changes the control code, Claude (through the
 # Anthropic API) reads the change and updates doc/controls/cheatsheet.json; render.py redraws
-# the HTML, PDF and page images from it; and the result is committed back to the branch that
+# the HTML, PDF, page images and text version from it; and the result is committed back to the branch that
 # was pushed. Each branch keeps its own sheet, matching its own code. A push that only edits
 # cheatsheet.json by hand just redraws the sheet. See doc/controls/README.md.
 #

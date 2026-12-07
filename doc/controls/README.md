@@ -5,6 +5,7 @@ What every button does in the **Two Controller TeleOp** program, one page per ga
 - [Page 1: Driver (gamepad 1)](two-controller-cheatsheet-page1-driver.png)
 - [Page 2: Operator (gamepad 2)](two-controller-cheatsheet-page2-operator.png)
 - [Both pages as a PDF, for printing](two-controller-cheatsheet.pdf) (US Letter, landscape)
+- [The same wording as text](two-controller-cheatsheet.md), for reading on GitHub or searching
 
 ## It updates itself
 
@@ -34,7 +35,7 @@ To check your edit before pushing, run `python doc/controls/generator/render.py 
 
 ## How it works
 
-- `generator/render.py` lays out and draws the sheet from `cheatsheet.json`: the HTML page, the PDF (through Chrome) and the PNGs (through poppler's `pdftoppm`). It places every callout and line by itself and refuses to write anything that doesn't fit.
+- `generator/render.py` lays out and draws the sheet from `cheatsheet.json`: the HTML page, the PDF (through Chrome), the PNGs (through poppler's `pdftoppm`) and the text version (`two-controller-cheatsheet.md`). It places every callout and line by itself and refuses to write anything that doesn't fit.
 - `generator/update.py` sends the button code, the code changes and the current sheet to Claude (model `claude-opus-5-5`), checks Claude's answer with `render.py`, sends back anything that doesn't fit, and shows Claude the drawn pages for a final check. A typical run costs well under a dollar in API credit.
 - `generator/prompt.md` holds Claude's instructions: how to read the bindings, and how to write for the drive team.
 - `.github/workflows/controls-cheatsheet.yml` runs both on GitHub. It needs the repository secret `ANTHROPIC_API_KEY`.

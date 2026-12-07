@@ -61,7 +61,7 @@ opmodes/  (TeleOp/Auto OpModes)  ──>  Robot  ──>  subsystems/  ──>  
 
 ## Gamepad cheat sheet (`doc/controls/`)
 
-A printable sheet of the `TwoController` button bindings for the drive team. The wording lives in `doc/controls/cheatsheet.json`; `doc/controls/generator/render.py` lays out and draws the HTML, PDF, and page PNGs from it. Never edit those outputs by hand.
+A printable sheet of the `TwoController` button bindings for the drive team. The wording lives in `doc/controls/cheatsheet.json`; `doc/controls/generator/render.py` lays out and draws the HTML, PDF, and page PNGs from it, and writes a text version (`two-controller-cheatsheet.md`). Never edit those outputs by hand.
 
 The `Controls cheat sheet` workflow (`.github/workflows/controls-cheatsheet.yml`) keeps the sheet current. It runs on pushes to `master`, `eleanor`, or `anna` that change `TwoController.java`, `Robot.java`, or a subsystem (each branch keeps its own sheet, committed back to that branch), uses Claude through the Anthropic API (`generator/update.py`, secret `ANTHROPIC_API_KEY`) to update `cheatsheet.json`, redraws the sheet, and commits the result. When you change bindings, you don't need to touch the sheet; to fix wording, edit `cheatsheet.json`. The generator is Python 3.13 with the packages in `generator/requirements.txt`, plus Chrome and poppler; see `doc/controls/README.md`.
 
