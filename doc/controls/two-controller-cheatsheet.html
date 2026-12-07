@@ -172,10 +172,10 @@ body { margin: 0; padding: 24px 12px; display: flex; flex-direction: column; ali
 <text x="458.0" y="752.0" class="k-note">Gamepad 2 also runs the intake while it holds its D-pad up or down.</text>
 <polygon points="446.0,762.5 450.3,765.0 450.3,770.0 446.0,772.5 441.7,770.0 441.7,765.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
 <text x="458.0" y="773.0" class="k-note">While reversing, R1 switches the intake straight to pulling in. L1 does the opposite.</text>
-<text x="40.0" y="836.0" class="k-src">Made from TwoController.java (commit c6f12dc) on 4 Dec 2026. When the button code changes, print a fresh copy from doc/controls on GitHub.</text>
+<text x="40.0" y="836.0" class="k-src">Made from TwoController.java (commit 1b35b0c) on 7 Dec 2026. When the button code changes, print a fresh copy from doc/controls on GitHub.</text>
 <text x="1060.0" y="836.0" class="k-src" text-anchor="end">Page 1 of 2</text>
 </svg>
-<svg class="sheet" viewBox="0 0 1100 850" role="img" aria-label="Gamepad 2 (Operator) controls for Two Controller TeleOp: L1: Gate; D-pad up: Load and spin; D-pad down: Reverse all; R2: Feeder; R1: Launcher; Options: Launcher power; Triangle: Feeder reverse; Circle: Transfer reverse; Cross: Transfer" xmlns="http://www.w3.org/2000/svg">
+<svg class="sheet" viewBox="0 0 1100 850" role="img" aria-label="Gamepad 2 (Operator) controls for Two Controller TeleOp: L1: Gate and switcher; D-pad up: Load and spin; D-pad down: Reverse all; R2: Feeder; R1: Launcher; Options: Launcher power; Triangle: Feeder reverse; Circle: Transfer reverse; Cross: Transfer; Square: Lifter" xmlns="http://www.w3.org/2000/svg">
 <!-- ============ Page 2: gamepad 2, Operator ============ -->
 <polygon points="84.0,36.0 123.8,59.0 123.8,105.0 84.0,128.0 44.2,105.0 44.2,59.0" fill="#F2A81D" stroke="#2B2118" stroke-width="2.6"/>
 <text x="84.0" y="103.0" class="k-num" text-anchor="middle" style="fill:#2B2118">2</text>
@@ -208,8 +208,8 @@ body { margin: 0; padding: 24px 12px; display: flex; flex-direction: column; ali
 <polygon points="130,95 123,90.5 123,99.5" fill="#ADA291"/>
 <circle cx="342" cy="67" r="15" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
 <polygon points="342.0,60.5 335.6,71.5 348.4,71.5" stroke="#2B2118" stroke-width="2" stroke-linejoin="round" fill="none"/>
-<circle cx="309" cy="100" r="15" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
-<rect x="303.5" y="94.5" width="11.0" height="11.0" stroke="#ADA291" stroke-width="2" fill="none"/>
+<circle cx="309" cy="100" r="15" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
+<rect x="303.5" y="94.5" width="11.0" height="11.0" stroke="#2B2118" stroke-width="2" fill="none"/>
 <circle cx="375" cy="100" r="15" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
 <circle cx="375" cy="100" r="6.0" stroke="#2B2118" stroke-width="2" fill="none"/>
 <circle cx="342" cy="133" r="15" fill="#F2A81D" stroke="#2B2118" stroke-width="2.2"/>
@@ -221,92 +221,101 @@ body { margin: 0; padding: 24px 12px; display: flex; flex-direction: column; ali
 <circle cx="272" cy="165" r="24" fill="#EEE8DD" stroke="#C4B9A8" stroke-width="1.6"/>
 <circle cx="272" cy="165" r="15" fill="none" stroke="#ADA291" stroke-width="1.2"/>
 </g>
-<!-- L1: Gate -->
+<!-- L1: Gate and switcher -->
 <g>
 <rect x="40.0" y="229.0" width="27.0" height="24" rx="5" fill="#2B2118"/><text x="53.5" y="246.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">L1</text>
-<text x="77.0" y="250.0" class="k-title">Gate</text>
-<rect x="237.8" y="271.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="266.4" y="285.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
-<text x="40.0" y="286.0" class="k-desc">First press opens.</text>
-<text x="40.0" y="308.0" class="k-desc">Next press closes.</text>
+<text x="77.0" y="250.0" class="k-title">Gate and switcher</text>
+<text x="40.0" y="286.0" class="k-desc">Hold it, then tap Cross to</text>
+<text x="40.0" y="308.0" class="k-desc">open or close the gate, or</text>
+<text x="40.0" y="330.0" class="k-desc">Square to flip the switcher.</text>
 <line x1="40" y1="262.0" x2="295" y2="262.0" stroke="#2B2118" stroke-width="1.6"/>
 <path d="M 295.0 262.0 L 348.0 292.0 L 366.2 296.6" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 295.0 262.0 L 348.0 292.0 L 366.2 296.6" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="366.2" cy="296.6" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
 </g>
 <!-- D-pad up: Load and spin -->
 <g>
-<rect x="40.0" y="339.0" width="67.0" height="24" rx="5" fill="#2B2118"/><text x="73.5" y="356.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">D-pad up</text>
-<text x="117.0" y="360.0" class="k-title">Load and spin</text>
-<rect x="251.1" y="381.0" width="43.9" height="20" rx="10" fill="#F2A81D" stroke="#2B2118" stroke-width="1.4"/><text x="273.1" y="395.5" class="k-tag" text-anchor="middle" style="fill:#2B2118">Hold</text>
-<text x="40.0" y="396.0" class="k-desc">Runs the intake, transfer,</text>
-<text x="40.0" y="418.0" class="k-desc">and launcher.</text>
-<text x="40.0" y="440.0" class="k-desc">Options held: power +0.01</text>
-<line x1="40" y1="372.0" x2="295" y2="372.0" stroke="#2B2118" stroke-width="1.6"/>
-<path d="M 295.0 372.0 L 409.6 378.9" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 295.0 372.0 L 409.6 378.9" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="409.6" cy="378.9" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="40.0" y="361.0" width="67.0" height="24" rx="5" fill="#2B2118"/><text x="73.5" y="378.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">D-pad up</text>
+<text x="117.0" y="382.0" class="k-title">Load and spin</text>
+<rect x="251.1" y="403.0" width="43.9" height="20" rx="10" fill="#F2A81D" stroke="#2B2118" stroke-width="1.4"/><text x="273.1" y="417.5" class="k-tag" text-anchor="middle" style="fill:#2B2118">Hold</text>
+<text x="40.0" y="418.0" class="k-desc">Runs the intake, transfer,</text>
+<text x="40.0" y="440.0" class="k-desc">and launcher.</text>
+<text x="40.0" y="462.0" class="k-desc">Options held: power +0.01</text>
+<line x1="40" y1="394.0" x2="295" y2="394.0" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 295.0 394.0 L 409.6 380.4" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 295.0 394.0 L 409.6 380.4" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="409.6" cy="380.4" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
 </g>
 <!-- D-pad down: Reverse all -->
 <g>
-<rect x="40.0" y="471.0" width="83.3" height="24" rx="5" fill="#2B2118"/><text x="81.7" y="488.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">D-pad down</text>
-<text x="133.3" y="492.0" class="k-title">Reverse all</text>
-<rect x="251.1" y="513.0" width="43.9" height="20" rx="10" fill="#F2A81D" stroke="#2B2118" stroke-width="1.4"/><text x="273.1" y="527.5" class="k-tag" text-anchor="middle" style="fill:#2B2118">Hold</text>
-<text x="40.0" y="528.0" class="k-desc">Runs the intake, transfer,</text>
-<text x="40.0" y="550.0" class="k-desc">and feeder backward.</text>
-<text x="40.0" y="572.0" class="k-desc">Options held: power −0.01</text>
-<line x1="40" y1="504.0" x2="295" y2="504.0" stroke="#2B2118" stroke-width="1.6"/>
-<path d="M 295.0 504.0 L 409.2 431.2" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 295.0 504.0 L 409.2 431.2" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="409.2" cy="431.2" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="40.0" y="493.0" width="83.3" height="24" rx="5" fill="#2B2118"/><text x="81.7" y="510.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">D-pad down</text>
+<text x="133.3" y="514.0" class="k-title">Reverse all</text>
+<rect x="251.1" y="535.0" width="43.9" height="20" rx="10" fill="#F2A81D" stroke="#2B2118" stroke-width="1.4"/><text x="273.1" y="549.5" class="k-tag" text-anchor="middle" style="fill:#2B2118">Hold</text>
+<text x="40.0" y="550.0" class="k-desc">Runs the intake, transfer,</text>
+<text x="40.0" y="572.0" class="k-desc">and feeder backward.</text>
+<text x="40.0" y="594.0" class="k-desc">Options held: power −0.01</text>
+<line x1="40" y1="526.0" x2="295" y2="526.0" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 295.0 526.0 L 409.0 432.9" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 295.0 526.0 L 409.0 432.9" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="409.0" cy="432.9" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
 </g>
 <!-- R2: Feeder -->
 <g>
-<rect x="515.4" y="175.0" width="30.2" height="24" rx="5" fill="#2B2118"/><text x="530.5" y="192.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">R2</text>
-<text x="555.6" y="196.0" class="k-title">Feeder</text>
-<text x="515.4" y="222.0" class="k-desc">Squeeze and hold to feed.</text>
-<text x="515.4" y="244.0" class="k-desc">Let go to stop.</text>
+<rect x="566.0" y="175.0" width="30.2" height="24" rx="5" fill="#2B2118"/><text x="581.1" y="192.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">R2</text>
+<text x="606.2" y="196.0" class="k-title">Feeder</text>
+<text x="566.0" y="222.0" class="k-desc">Squeeze to feed.</text>
+<text x="566.0" y="244.0" class="k-desc">Let go to stop.</text>
 <rect x="726.1" y="207.0" width="43.9" height="20" rx="10" fill="#F2A81D" stroke="#2B2118" stroke-width="1.4"/><text x="748.1" y="221.5" class="k-tag" text-anchor="middle" style="fill:#2B2118">Hold</text>
-<line x1="515.4" y1="256" x2="770.0" y2="256" stroke="#2B2118" stroke-width="1.6"/>
+<line x1="566.0" y1="256" x2="770.0" y2="256" stroke="#2B2118" stroke-width="1.6"/>
 <path d="M 684.2 256.0 L 684.2 272.6" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 684.2 256.0 L 684.2 272.6" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="684.2" cy="272.6" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
 </g>
 <!-- R1: Launcher -->
 <g>
-<rect x="805.0" y="229.0" width="27.8" height="24" rx="5" fill="#2B2118"/><text x="818.9" y="246.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">R1</text>
-<text x="842.8" y="250.0" class="k-title">Launcher</text>
-<rect x="1002.8" y="271.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="285.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
-<text x="805.0" y="286.0" class="k-desc">Spins the flywheel.</text>
-<line x1="805" y1="262.0" x2="1060" y2="262.0" stroke="#2B2118" stroke-width="1.6"/>
-<path d="M 805.0 262.0 L 754.0 292.0 L 733.9 296.9" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 262.0 L 754.0 292.0 L 733.9 296.9" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="733.9" cy="296.9" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="805.0" y="141.0" width="27.8" height="24" rx="5" fill="#2B2118"/><text x="818.9" y="158.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">R1</text>
+<text x="842.8" y="162.0" class="k-title">Launcher</text>
+<rect x="1002.8" y="183.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="197.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="805.0" y="198.0" class="k-desc">Spins the flywheel.</text>
+<line x1="805" y1="174.0" x2="1060" y2="174.0" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 174.0 L 768.0 292.0 L 733.9 298.9" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 174.0 L 768.0 292.0 L 733.9 298.9" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="733.9" cy="298.9" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
 </g>
 <!-- Options: Launcher power -->
 <g>
-<rect x="805.0" y="309.0" width="58.8" height="24" rx="5" fill="#2B2118"/><text x="834.4" y="326.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">Options</text>
-<text x="873.8" y="330.0" class="k-title">Launcher power</text>
-<text x="805.0" y="366.0" class="k-desc">Hold it, then tap D-pad up or</text>
-<text x="805.0" y="388.0" class="k-desc">down to change power by 0.01.</text>
-<line x1="805" y1="342.0" x2="1060" y2="342.0" stroke="#2B2118" stroke-width="1.6"/>
-<path d="M 805.0 342.0 L 659.6 335.6" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 342.0 L 659.6 335.6" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="659.6" cy="335.6" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="805.0" y="217.0" width="58.8" height="24" rx="5" fill="#2B2118"/><text x="834.4" y="234.5" class="k-chip" text-anchor="middle" style="fill:#FFFFFF">Options</text>
+<text x="873.8" y="238.0" class="k-title">Launcher power</text>
+<text x="805.0" y="274.0" class="k-desc">Hold it, then tap D-pad up or</text>
+<text x="805.0" y="296.0" class="k-desc">down to change power by 0.01.</text>
+<line x1="805" y1="250.0" x2="1060" y2="250.0" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 250.0 L 754.0 327.0 L 659.7 335.0" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 250.0 L 754.0 327.0 L 659.7 335.0" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="659.7" cy="335.0" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
 </g>
 <!-- Triangle: Feeder reverse -->
 <g>
-<rect x="805.0" y="411.0" width="28" height="24" rx="5" fill="#2B2118"/><polygon points="819.0,416.8 812.9,427.3 825.1,427.3" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" fill="none"/>
-<text x="843.0" y="432.0" class="k-title">Feeder reverse</text>
-<rect x="1002.8" y="453.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="467.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
-<text x="805.0" y="468.0" class="k-desc">Runs it backward.</text>
-<line x1="805" y1="444.0" x2="1060" y2="444.0" stroke="#2B2118" stroke-width="1.6"/>
-<path d="M 805.0 444.0 L 733.0 390.0 L 699.6 377.5" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 444.0 L 733.0 390.0 L 699.6 377.5" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="699.6" cy="377.5" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="805.0" y="315.0" width="28" height="24" rx="5" fill="#2B2118"/><polygon points="819.0,320.8 812.9,331.3 825.1,331.3" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<text x="843.0" y="336.0" class="k-title">Feeder reverse</text>
+<rect x="1002.8" y="357.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="371.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="805.0" y="372.0" class="k-desc">Runs it backward.</text>
+<line x1="805" y1="348.0" x2="1060" y2="348.0" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 348.0 L 700.4 368.5" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 348.0 L 700.4 368.5" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="700.4" cy="368.5" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
 </g>
 <!-- Circle: Transfer reverse -->
 <g>
-<rect x="805.0" y="491.0" width="28" height="24" rx="5" fill="#2B2118"/><circle cx="819.0" cy="503.0" r="5.7" stroke="#FFFFFF" stroke-width="2" fill="none"/>
-<text x="843.0" y="512.0" class="k-title">Transfer reverse</text>
-<rect x="1002.8" y="533.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="547.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
-<text x="805.0" y="548.0" class="k-desc">Runs it backward.</text>
-<line x1="805" y1="524.0" x2="1060" y2="524.0" stroke="#2B2118" stroke-width="1.6"/>
-<path d="M 805.0 524.0 L 730.2 421.3" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 524.0 L 730.2 421.3" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="730.2" cy="421.3" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="805.0" y="489.0" width="28" height="24" rx="5" fill="#2B2118"/><circle cx="819.0" cy="501.0" r="5.7" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+<text x="843.0" y="510.0" class="k-title">Transfer reverse</text>
+<rect x="1002.8" y="531.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="545.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="805.0" y="546.0" class="k-desc">Runs it backward.</text>
+<line x1="805" y1="522.0" x2="1060" y2="522.0" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 522.0 L 730.3 421.3" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 522.0 L 730.3 421.3" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="730.3" cy="421.3" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
 </g>
 <!-- Cross: Transfer -->
 <g>
-<rect x="805.0" y="571.0" width="28" height="24" rx="5" fill="#2B2118"/><path d="M 813.8 577.8 L 824.2 588.2 M 824.2 577.8 L 813.8 588.2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
-<text x="843.0" y="592.0" class="k-title">Transfer</text>
-<rect x="1002.8" y="613.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="627.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
-<text x="805.0" y="628.0" class="k-desc">Runs it forward.</text>
-<line x1="805" y1="604.0" x2="1060" y2="604.0" stroke="#2B2118" stroke-width="1.6"/>
-<path d="M 805.0 604.0 L 694.2 457.5" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 604.0 L 694.2 457.5" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="694.2" cy="457.5" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="805.0" y="565.0" width="28" height="24" rx="5" fill="#2B2118"/><path d="M 813.8 571.8 L 824.2 582.2 M 824.2 571.8 L 813.8 582.2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="843.0" y="586.0" class="k-title">Transfer</text>
+<rect x="1002.8" y="607.0" width="57.2" height="20" rx="10" fill="#2B2118" stroke="#2B2118" stroke-width="1.4"/><text x="1031.4" y="621.5" class="k-tag" text-anchor="middle" style="fill:#FFFFFF">Toggle</text>
+<text x="805.0" y="622.0" class="k-desc">Runs it forward.</text>
+<line x1="805" y1="598.0" x2="1060" y2="598.0" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 598.0 L 694.4 457.3" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 598.0 L 694.4 457.3" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="694.4" cy="457.3" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
+</g>
+<!-- Square: Lifter -->
+<g>
+<rect x="805.0" y="391.0" width="28" height="24" rx="5" fill="#2B2118"/><rect x="813.8" y="397.8" width="10.4" height="10.4" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+<text x="843.0" y="412.0" class="k-title">Lifter</text>
+<text x="805.0" y="448.0" class="k-desc">If down, raises the lifter;</text>
+<text x="805.0" y="470.0" class="k-desc">otherwise stops it.</text>
+<line x1="805" y1="424.0" x2="1060" y2="424.0" stroke="#2B2118" stroke-width="1.6"/>
+<path d="M 805.0 424.0 L 719.0 383.0 L 663.5 402.5" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 805.0 424.0 L 719.0 383.0 L 663.5 402.5" fill="none" stroke="#2B2118" stroke-width="1.6" stroke-linejoin="round"/><circle cx="663.5" cy="402.5" r="4" fill="#2B2118" stroke="#FFFFFF" stroke-width="1.5"/>
 </g>
 <rect x="40" y="650" width="1020" height="160" rx="12" fill="#FAF6EE" stroke="#C4B9A8" stroke-width="1"/>
 <text x="66.0" y="682.0" class="k-head">Key</text>
@@ -325,10 +334,10 @@ body { margin: 0; padding: 24px 12px; display: flex; flex-direction: column; ali
 <polygon points="446.0,720.5 450.3,723.0 450.3,728.0 446.0,730.5 441.7,728.0 441.7,723.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
 <text x="458.0" y="731.0" class="k-note">Launcher power starts at 0.70. The Driver Station shows it as Launcher Set Speed.</text>
 <polygon points="446.0,741.5 450.3,744.0 450.3,749.0 446.0,751.5 441.7,749.0 441.7,744.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
-<text x="458.0" y="752.0" class="k-note">The turret moves to its start position when you press INIT. Keep hands clear.</text>
+<text x="458.0" y="752.0" class="k-note">Turret and switcher (to Pollen) move on INIT. Keep hands clear.</text>
 <polygon points="446.0,762.5 450.3,765.0 450.3,770.0 446.0,772.5 441.7,770.0 441.7,765.0" fill="#F2A81D" stroke="#2B2118" stroke-width="1"/>
-<text x="458.0" y="773.0" class="k-note">The lifter has no buttons yet.</text>
-<text x="40.0" y="836.0" class="k-src">Made from TwoController.java (commit c6f12dc) on 4 Dec 2026. When the button code changes, print a fresh copy from doc/controls on GitHub.</text>
+<text x="458.0" y="773.0" class="k-note">After the lifter reaches the top it keeps running until you press Square again.</text>
+<text x="40.0" y="836.0" class="k-src">Made from TwoController.java (commit 1b35b0c) on 7 Dec 2026. When the button code changes, print a fresh copy from doc/controls on GitHub.</text>
 <text x="1060.0" y="836.0" class="k-src" text-anchor="end">Page 2 of 2</text>
 </svg>
 </body>
