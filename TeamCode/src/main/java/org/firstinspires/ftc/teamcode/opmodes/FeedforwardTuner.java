@@ -33,7 +33,7 @@ public class FeedforwardTuner extends OpMode {
         flywheel.setRunMode(Motor.RunMode.RawPower);
 
         flywheel.setVeloCoefficients(0, 0, 0); // DO NOT CHANGE
-        flywheel.setFeedforwardCoefficients(0.07, 0, 0); // kA not used
+        flywheel.setFeedforwardCoefficients(0, 0, 0); // kA not used
 
         values = AppUtil.getInstance().getSettingsFile("values.txt");
         setting = "S";
@@ -48,10 +48,10 @@ public class FeedforwardTuner extends OpMode {
                 .whenPressed(() -> setting = "A");
 
         gamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
-                .whenHeld(new InstantCommand(() -> value += 0.01));
+                .whenHeld(new InstantCommand(() -> value += 0.005));
 
         gamepad.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
-                .whenHeld(new InstantCommand(() -> value -= 0.01));
+                .whenHeld(new InstantCommand(() -> value -= 0.005));
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
