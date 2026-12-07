@@ -1,8 +1,11 @@
 package org.firstinspires.ftc.teamcode.opmodes.autos;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.paths.Path;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.Robot;
 
@@ -14,7 +17,17 @@ public class AutoCommand extends SequentialCommandGroup {
                 new WaitCommand(DELAY),
                 robot.startLauncher(),
                 robot.startTransfer(),
-                robot.startFeeder()
+                new FollowPathCommand(follower, linearLine(Poses.START, Poses.SHOOT)),
+                robot.startFeeder(),
+                new WaitCommand(5000),
+                robot.stopFeeder(),
+                robot.stopTransfer(),
+                robot.stopLauncher(),
+                new FollowPathCommand(follower, linearLine(Poses.SHOOT, Poses.PARK))
         );
+    }
+
+    private Path linearLine(Poses pose1, Poses pose2) {
+        return Paths.line(pose1.pose, pose2.pose).linear(pose1.pose, pose2.pose);
     }
 }

@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.opmodes.TransferData;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "Auto")
+@Autonomous(name = "Full Auto")
 public class Auto extends OpMode {
     private Robot robot;
     private GamepadEx gamepad;
