@@ -14,6 +14,10 @@
 #       https://<bucket>.s3.<region>.amazonaws.com/<repo>/builds/<branch>/controls.pdf
 #       https://<bucket>.s3.<region>.amazonaws.com/<repo>/builds/<branch>/controls-1.png   gamepad 1
 #       https://<bucket>.s3.<region>.amazonaws.com/<repo>/builds/<branch>/controls-2.png   gamepad 2
+#       https://<bucket>.s3.<region>.amazonaws.com/<repo>/builds/<branch>/controls-combined.pdf
+#       https://<bucket>.s3.<region>.amazonaws.com/<repo>/builds/<branch>/controls-combined.png
+#     The "combined" files are the one-page sheet: both gamepads on one controller, gamepad 1
+#     in blue and gamepad 2 in red. render.py draws it from the same cheatsheet.json.
 #     doc/controls/README.md lists these links for each branch; keep it in step.
 #
 # GitHub runs the copy of this file that is on the pushed branch, so a branch gets the sheet
@@ -120,7 +124,7 @@ jobs:
           FORCE: ${{ inputs.force && '--force' || '' }}
         run: python doc/controls/generator/update.py $FORCE --summary-file "$RUNNER_TEMP/commit-message.txt"
 
-      # Writes controls.md next to cheatsheet.json, and the PDF and PNGs to doc/controls/out
+      # Writes controls.md next to cheatsheet.json, and the PDFs and PNGs to doc/controls/out
       # (ignored by git).
       - name: Draw the sheet
         run: python doc/controls/generator/render.py --force
@@ -153,12 +157,12 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
 
       # Runs every time, changed or not, so a run that failed here is fixed by re-running it.
-      - name: Upload the PDF and page images
+      - name: Upload the PDFs and page images
         run: |
           set -euo pipefail
           base="${REPO_NAME}/builds/${BRANCH}"
           url_root="https://${S3_BUCKET}.s3.${AWS_REGION}.amazonaws.com"
-          for file in controls.pdf controls-1.png controls-2.png; do
+          for file in controls.pdf controls-1.png controls-2.png controls-combined.pdf controls-combined.png; do
             case "$file" in
               *.pdf) type=application/pdf ;;
               *)     type=image/png ;;
@@ -173,9 +177,10 @@ jobs:
           cat >> "$GITHUB_STEP_SUMMARY" <<EOF
           ### Gamepad cheat sheet for \`${BRANCH}\`
 
-          - [Both pages as a PDF](${url_root}/${base}/controls.pdf)
+          - [Full sheet, both pages as a PDF](${url_root}/${base}/controls.pdf)
           - [Page 1: Driver (gamepad 1)](${url_root}/${base}/controls-1.png)
           - [Page 2: Operator (gamepad 2)](${url_root}/${base}/controls-2.png)
+          - One-page sheet, both gamepads on one controller: [PDF](${url_root}/${base}/controls-combined.pdf), [image](${url_root}/${base}/controls-combined.png)
           EOF
 
       - name: Close the failure issue

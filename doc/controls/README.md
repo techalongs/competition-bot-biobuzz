@@ -1,16 +1,21 @@
 # Gamepad cheat sheet
 
-What every button does in the **Two Controller TeleOp** program, one page per gamepad.
+What every button does in the **Two Controller TeleOp** program.
 
-Each branch has its own sheet, matching the code on that branch. Use the one for the branch that is on the robot.
+There are two sheets:
 
-| Branch | PDF, for printing (US Letter, landscape) | Page 1: Driver (gamepad 1) | Page 2: Operator (gamepad 2) |
-|---|---|---|---|
-| `master` | [controls.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/master/controls.pdf) | [controls-1.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/master/controls-1.png) | [controls-2.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/master/controls-2.png) |
-| `eleanor` | [controls.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/eleanor/controls.pdf) | [controls-1.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/eleanor/controls-1.png) | [controls-2.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/eleanor/controls-2.png) |
-| `anna` | [controls.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/anna/controls.pdf) | [controls-1.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/anna/controls-1.png) | [controls-2.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/anna/controls-2.png) |
+- **The full sheet**: one page per gamepad, with a short description of what each button does.
+- **The one-page sheet**: both gamepads on a single controller, the Driver's controls in blue and the Operator's in red. It only names what each button is for. Every entry also carries its gamepad number, so it still reads when printed in black and white.
 
-These links always show the newest sheet for the branch. A link doesn't work until the workflow below has run on that branch at least once.
+Each branch has its own sheets, matching the code on that branch. Use the ones for the branch that is on the robot. The PDFs are for printing (US Letter, landscape).
+
+| Branch | Full sheet (PDF) | Page 1: Driver (gamepad 1) | Page 2: Operator (gamepad 2) | One-page sheet (PDF) | One-page sheet (image) |
+|---|---|---|---|---|---|
+| `master` | [controls.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/master/controls.pdf) | [controls-1.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/master/controls-1.png) | [controls-2.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/master/controls-2.png) | [controls-combined.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/master/controls-combined.pdf) | [controls-combined.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/master/controls-combined.png) |
+| `eleanor` | [controls.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/eleanor/controls.pdf) | [controls-1.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/eleanor/controls-1.png) | [controls-2.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/eleanor/controls-2.png) | [controls-combined.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/eleanor/controls-combined.pdf) | [controls-combined.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/eleanor/controls-combined.png) |
+| `anna` | [controls.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/anna/controls.pdf) | [controls-1.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/anna/controls-1.png) | [controls-2.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/anna/controls-2.png) | [controls-combined.pdf](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/anna/controls-combined.pdf) | [controls-combined.png](https://techalongs-artifacts.s3.us-east-1.amazonaws.com/competition-bot-biobuzz/builds/anna/controls-combined.png) |
+
+These links always show the newest sheets for the branch. A link doesn't work until the workflow below has run on that branch at least once.
 
 The same wording as text, for reading on GitHub or searching: [`controls.md`](controls.md) (this branch's copy).
 
@@ -44,10 +49,10 @@ To check your edit before pushing, run `python doc/controls/generator/render.py 
 
 ## How it works
 
-- `generator/render.py` lays out and draws the sheet from `cheatsheet.json`: the HTML page, the PDF (through Chrome), the PNGs (through poppler's `pdftoppm`) and the text version (`controls.md`). The drawn files go to `doc/controls/out`, which git ignores. It places every callout and line by itself and refuses to write anything that doesn't fit.
+- `generator/render.py` lays out and draws the sheet from `cheatsheet.json`: the HTML page, the PDF (through Chrome), the PNGs (through poppler's `pdftoppm`) and the text version (`controls.md`). It also draws the one-page sheet (`controls-combined.pdf` and `.png`) from the same wording, so that sheet has nothing of its own to edit. The drawn files go to `doc/controls/out`, which git ignores. It places every callout and line by itself and refuses to write anything that doesn't fit.
 - `generator/update.py` sends the button code, the code changes and the current sheet to Claude (model `claude-opus-5-5`), checks Claude's answer with `render.py`, sends back anything that doesn't fit, and shows Claude the drawn pages for a final check. A typical run costs well under a dollar in API credit.
 - `generator/prompt.md` holds Claude's instructions: how to read the bindings, and how to write for the drive team.
-- `.github/workflows/controls-cheatsheet.yml` runs both on GitHub and uploads `controls.pdf`, `controls-1.png` and `controls-2.png`. It needs the repository secret `ANTHROPIC_API_KEY`, plus the S3 secrets and variables the APK build already uses.
+- `.github/workflows/controls-cheatsheet.yml` runs both on GitHub and uploads `controls.pdf`, `controls-1.png`, `controls-2.png`, `controls-combined.pdf` and `controls-combined.png`. It needs the repository secret `ANTHROPIC_API_KEY`, plus the S3 secrets and variables the APK build already uses.
 
 To run it on your own computer: `pip install -r doc/controls/generator/requirements.txt`, have Google Chrome and poppler installed (`brew install poppler` on a Mac), then:
 
