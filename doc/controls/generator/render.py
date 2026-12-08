@@ -999,7 +999,6 @@ def combined_footer(content, source_line):
     out.append(t(120, 782, f'This page only names what each button is for. The full sheet ({PDF_NAME}) '
                            'says what each one does.', 'k-legend', fill=INK_SOFT))
     out.append(t(40, 836, source_line, 'k-src'))
-    out.append(t(1060, 836, 'Both gamepads on one page', 'k-src', 'end'))
     return '\n'.join(out)
 
 
