@@ -974,7 +974,7 @@ def combined_header(content):
     for g, cx in ((1, 74), (2, 140)):
         out.append(hexagon(cx, 82, 36, fill=GP_INK[g], stroke=INK, stroke_width=2.6))
         out.append(t(cx, 98, str(g), 'k-num2', 'middle', PAPER))
-    out += [t(192, 92, 'Both gamepads', 'k-role'),
+    out += [t(192, 92, 'All Controls', 'k-role'),
             t(194, 120, f'{content["program"]}: {r1} in blue, {r2} in red', 'k-sub', fill=INK_SOFT),
             t(1060, 84, f'Gamepad 1: {CONNECT[1]}', 'k-conn', 'end'),
             t(1060, 106, f'Gamepad 2: {CONNECT[2]}', 'k-conn', 'end')]
