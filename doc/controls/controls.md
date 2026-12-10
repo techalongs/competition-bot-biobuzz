@@ -29,23 +29,24 @@ Good to know:
 
 Connect as gamepad 2: hold Options and press Circle.
 
-- **L1**: Gate (toggle). First press opens. Next press closes.
+- **L1**: Gate and switcher. Hold it, then tap Cross to open or close the gate, or Square to flip the switcher.
 - **D-pad up**: Load and spin (hold). Runs the intake, transfer, and launcher. Options held: power +0.01
 - **D-pad down**: Reverse all (hold). Runs the intake, transfer, and feeder backward. Options held: power −0.01
-- **R2**: Feeder (hold). Squeeze and hold to feed. Let go to stop.
+- **R2**: Feeder (hold). Squeeze to feed. Let go to stop.
 - **R1**: Launcher (toggle). Spins the flywheel.
 - **Options**: Launcher power. Hold it, then tap D-pad up or down to change power by 0.01.
 - **Triangle**: Feeder reverse (toggle). Runs it backward.
 - **Circle**: Transfer reverse (toggle). Runs it backward.
 - **Cross**: Transfer (toggle). Runs it forward.
+- **Square**: Lifter. If down, raises the lifter; otherwise stops it.
 
 Good to know:
 
 - When you let go of the D-pad, anything that was already running keeps running.
 - Launcher power starts at 0.70. The Driver Station shows it as Launcher Set Speed.
-- The turret moves to its start position when you press INIT. Keep hands clear.
-- The lifter has no buttons yet.
+- Turret and switcher (to Pollen) move on INIT. Keep hands clear.
+- After the lifter reaches the top it keeps running until you press Square again.
 
 ---
 
-Made from TwoController.java (commit c6f12dc) on 4 Dec 2026. When the button code changes, print a fresh copy from doc/controls on GitHub.
+Made from TwoController.java (commit 1b35b0c) on 7 Dec 2026. When the button code changes, print a fresh copy from doc/controls on GitHub.

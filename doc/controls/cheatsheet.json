@@ -1,9 +1,9 @@
 {
   "about": "Wording for the gamepad cheat sheet (controls.md, controls.pdf and the controls-N.png page images). A GitHub workflow keeps it in step with TwoController.java on this branch; you can also edit it by hand. See README.md.",
   "program": "Two Controller TeleOp",
-  "source_commit": "c6f12dc6a6a84ea1083d9ddffeb4f19a7d671cfb",
-  "checked_commit": "c6f12dc6a6a84ea1083d9ddffeb4f19a7d671cfb",
-  "updated": "2026-12-04",
+  "source_commit": "1b35b0ce0766212f42b8a120188d27202eee69e9",
+  "checked_commit": "1b35b0ce0766212f42b8a120188d27202eee69e9",
+  "updated": "2026-12-07",
   "pages": [
     {
       "gamepad": 1,
@@ -82,11 +82,12 @@
       "controls": [
         {
           "button": "L1",
-          "title": "Gate",
-          "tag": "toggle",
+          "title": "Gate and switcher",
+          "tag": "none",
           "lines": [
-            "First press opens.",
-            "Next press closes."
+            "Hold it, then tap Cross to",
+            "open or close the gate, or",
+            "Square to flip the switcher."
           ],
           "place": "auto"
         },
@@ -117,7 +118,7 @@
           "title": "Feeder",
           "tag": "hold",
           "lines": [
-            "Squeeze and hold to feed.",
+            "Squeeze to feed.",
             "Let go to stop."
           ],
           "place": "auto"
@@ -167,13 +168,23 @@
             "Runs it forward."
           ],
           "place": "auto"
+        },
+        {
+          "button": "square",
+          "title": "Lifter",
+          "tag": "none",
+          "lines": [
+            "If down, raises the lifter;",
+            "otherwise stops it."
+          ],
+          "place": "auto"
         }
       ],
       "notes": [
         "When you let go of the D-pad, anything that was already running keeps running.",
         "Launcher power starts at 0.70. The Driver Station shows it as Launcher Set Speed.",
-        "The turret moves to its start position when you press INIT. Keep hands clear.",
-        "The lifter has no buttons yet."
+        "Turret and switcher (to Pollen) move on INIT. Keep hands clear.",
+        "After the lifter reaches the top it keeps running until you press Square again."
       ]
     }
   ]
