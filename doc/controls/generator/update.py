@@ -1,9 +1,18 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.13"
+# dependencies = [
+#     "anthropic==2.17.0",
+#     # for render.py, imported below; keep in step with its list
+#     "fonttools==4.69.1",
+#     "brotli==1.2.1",
+# ]
+# ///
 """Keeps doc/controls/cheatsheet.json in step with the robot code, using Claude.
 
-    python doc/controls/generator/update.py            # ask Claude only if the control code changed
-    python doc/controls/generator/update.py --force    # ask even if it didn't
-    python doc/controls/generator/update.py --dry-run  # show what would be sent, without calling the API
+    doc/controls/generator/update.py            # ask Claude only if the control code changed
+    doc/controls/generator/update.py --force    # ask even if it didn't
+    doc/controls/generator/update.py --dry-run  # show what would be sent, without calling the API
 
 It compares the control code (WATCHED below) with the commit the sheet was last checked
 against (checked_commit in cheatsheet.json). If that changed, it sends Claude the code, the
@@ -12,9 +21,9 @@ everything fits and draws it; problems go back to Claude to fix, and Claude then
 the drawn pages once more before the result is accepted. cheatsheet.json is only written
 when all of that succeeds, so a failed run leaves the old sheet in place.
 
-Needs ANTHROPIC_API_KEY, the packages in requirements.txt, Chrome or Chromium, and poppler
-(see render.py). Exit status 0 means the sheet matches the code (changed or not); 1 means
-it failed and nothing was written.
+Needs uv (which installs the packages listed above), ANTHROPIC_API_KEY, Chrome or Chromium,
+and poppler (see render.py). Exit status 0 means the sheet matches the code (changed or
+not); 1 means it failed and nothing was written.
 """
 import argparse
 import base64

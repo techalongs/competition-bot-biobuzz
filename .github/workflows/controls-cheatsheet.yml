@@ -102,16 +102,15 @@ jobs:
           ref: ${{ github.ref_name }}   # the newest commit on the branch, which may already include an earlier run's commit
           fetch-depth: 0                # update.py diffs against the commit the sheet was last checked at
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      # uv installs the packages listed at the top of update.py and render.py when they run.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           python-version: '3.13'
-          cache: pip
-          cache-dependency-path: doc/controls/generator/requirements.txt
+          cache-dependency-glob: doc/controls/generator/*.py
 
       - name: Install tools
         run: |
-          pip install -r doc/controls/generator/requirements.txt
           if ! command -v pdftoppm > /dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq poppler-utils > /dev/null
@@ -122,12 +121,12 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           FORCE: ${{ inputs.force && '--force' || '' }}
-        run: python doc/controls/generator/update.py $FORCE --summary-file "$RUNNER_TEMP/commit-message.txt"
+        run: doc/controls/generator/update.py $FORCE --summary-file "$RUNNER_TEMP/commit-message.txt"
 
       # Writes controls.md next to cheatsheet.json, and the PDFs and PNGs to doc/controls/out
       # (ignored by git).
       - name: Draw the sheet
-        run: python doc/controls/generator/render.py --force
+        run: doc/controls/generator/render.py --force
 
       - name: Commit and push the wording
         run: |

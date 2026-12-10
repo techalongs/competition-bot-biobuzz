@@ -1,11 +1,21 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.13"
+# dependencies = [
+#     "fonttools==4.69.1",
+#     "brotli==1.2.1",
+# ]
+# ///
 """Draws the gamepad cheat sheet from doc/controls/cheatsheet.json.
 
-    python doc/controls/generator/render.py           # check, write the text version and
-                                                      # the HTML, and if the HTML changed,
-                                                      # the PDF and page PNGs
-    python doc/controls/generator/render.py --check   # only check cheatsheet.json
-    python doc/controls/generator/render.py --force   # redo the PDF and PNGs anyway
+    doc/controls/generator/render.py           # check, write the text version and
+                                               # the HTML, and if the HTML changed,
+                                               # the PDF and page PNGs
+    doc/controls/generator/render.py --check   # only check cheatsheet.json
+    doc/controls/generator/render.py --force   # redo the PDF and PNGs anyway
+
+uv installs the packages listed above on the first run. update.py imports this file, so
+keep the same versions in its list.
 
 The text version (controls.md) is written next to cheatsheet.json and is kept in git. The
 drawn files go to doc/controls/out, which git ignores: the GitHub workflow uploads the PDFs
