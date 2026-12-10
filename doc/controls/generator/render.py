@@ -1,10 +1,32 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.13"
+# dependencies = [
+#     "fonttools==4.69.1",
+#     "brotli==1.2.1",
+# ]
+# ///
 """Draws the gamepad cheat sheet from doc/controls/cheatsheet.json.
 
-    python doc/controls/generator/render.py           # check, write the HTML, and if it
-                                                      # changed, the PDF and page PNGs
-    python doc/controls/generator/render.py --check   # only check cheatsheet.json
-    python doc/controls/generator/render.py --force   # redo the PDF and PNGs anyway
+    doc/controls/generator/render.py           # check, write the text version and
+                                               # the HTML, and if the HTML changed,
+                                               # the PDF and page PNGs
+    doc/controls/generator/render.py --check   # only check cheatsheet.json
+    doc/controls/generator/render.py --force   # redo the PDF and PNGs anyway
+
+uv installs the packages listed above on the first run. update.py imports this file, so
+keep the same versions in its list.
+
+The text version (controls.md) is written next to cheatsheet.json and is kept in git. The
+drawn files go to doc/controls/out, which git ignores: the GitHub workflow uploads the PDFs
+and PNGs to a public URL instead (see README.md). They are:
+
+    controls.pdf, controls-1.png, controls-2.png    one page per gamepad, with descriptions
+    controls-combined.pdf, controls-combined.png    one page, both gamepads on one controller
+                                                    (gamepad 1 in blue, gamepad 2 in red)
+    controls.html, controls-combined.html           what the PDFs are made from
+
+The one-page sheet is drawn from the same cheatsheet.json and needs no wording of its own.
 
 Each page is one SVG in 1/100-inch units (1100 x 850 = US Letter landscape), so the
 screen view and the printed page match. The layout is automatic: every button the JSON
@@ -36,10 +58,15 @@ HERE = Path(__file__).resolve().parent
 CONTROLS_DIR = HERE.parent
 FONT_DIR = CONTROLS_DIR / 'fonts'
 CONTENT_FILE = CONTROLS_DIR / 'cheatsheet.json'
-HTML_NAME = 'two-controller-cheatsheet.html'
-PDF_NAME = 'two-controller-cheatsheet.pdf'
-PNG_NAMES = ('two-controller-cheatsheet-page1-driver.png',
-             'two-controller-cheatsheet-page2-operator.png')
+OUT_DIR = CONTROLS_DIR / 'out'       # drawn files; not in git (see .gitignore)
+HTML_NAME = 'controls.html'
+PDF_NAME = 'controls.pdf'
+PNG_NAMES = ('controls-1.png', 'controls-2.png')   # page 1: gamepad 1, page 2: gamepad 2
+TEXT_NAME = 'controls.md'
+# The one-page sheet: both gamepads on a single controller.
+COMBINED_HTML_NAME = 'controls-combined.html'
+COMBINED_PDF_NAME = 'controls-combined.pdf'
+COMBINED_PNG_NAME = 'controls-combined.png'
 SOURCE_NAME = 'TwoController.java'
 
 # Palette
@@ -68,6 +95,11 @@ FONTS = {  # css class -> (font file, size)
     'k-legend': ('barlow-400', 16),
     'k-pad': ('barlow-condensed-700', 14),
     'k-src': ('barlow-400', 13),
+    # combined page only
+    'k-num2': ('barlow-condensed-700', 48),
+    'k-ctitle': ('barlow-condensed-700', 19),
+    'k-ctag': ('barlow-600', 11),
+    'k-badge': ('barlow-condensed-700', 13),
 }
 _fonts = {}
 
@@ -422,12 +454,18 @@ def face_symbol(name, cx, cy, color, size=1.0):
     raise ValueError(name)
 
 
-def controller(used):
+def controller(used, owners=None):
+    """The controller, with the used buttons filled in. On the combined page, owners maps a
+    button (or its group) to the gamepads that use it, and the fill shows which."""
     used = set(used) | {BUTTONS[b].group for b in used}
 
     def look(key):
         if key in used:
-            return f'fill="{HONEY}" stroke="{INK}" stroke-width="2.2"'
+            fill = HONEY
+            if owners is not None:
+                who = owners.get(key, ())
+                fill = BOTH_FILL if len(who) > 1 else GP_FILL[min(who)]
+            return f'fill="{fill}" stroke="{INK}" stroke-width="2.2"'
         return f'fill="{WAX}" stroke="{WAX_LINE}" stroke-width="1.6"'
 
     def mark(key):
@@ -693,7 +731,7 @@ def route_all(callouts, top_boxes):
 CAN_GO_UP = ('L1', 'R1', 'share', 'options')
 
 
-def layout_page(page):
+def layout_page(page, attempt=None):
     """Pick the first side assignment that fits. L2/R2 go above the controller if there's room,
     else beside it; if a column is still too full, a button near the top moves above it."""
     auto = [c['button'] for c in page['controls'] if c['place'] == 'auto']
@@ -711,7 +749,7 @@ def layout_page(page):
             options += [dict(o, **{b: 'top'}) for o in options[:2]]
     results = []
     for sides in options:
-        callouts, problems = try_layout(page, sides)
+        callouts, problems = (attempt or try_layout)(page, sides)
         if not problems:
             return callouts, problems
         results.append((callouts, problems))
@@ -719,6 +757,8 @@ def layout_page(page):
 
 
 # ---------------------------------------------------------------- page furniture
+TAG_HELP = (('Toggle', 'Press to start, press again to stop'),
+            ('Hold', 'Works only while you hold it'))
 CONNECT = {1: 'hold Options and press Cross', 2: 'hold Options and press Circle'}
 NOTE_X, NOTE_LIMIT, NOTE_TOP, NOTE_BOTTOM = 458, 1036 - 458, 710, 796
 
@@ -750,8 +790,7 @@ def footer(p, source_line):
     for i, (icon, text) in enumerate(rows):
         out.append(icon)
         out.append(t(94, 710 + 24 * i, text, 'k-legend'))
-    for i, (tag, text) in enumerate((('Toggle', 'Press to start, press again to stop'),
-                                     ('Hold', 'Works only while you hold it'))):
+    for i, (tag, text) in enumerate(TAG_HELP):
         y = 758 + 24 * i
         out.append(tag_pill(tag, 66 + tag_width(tag), y - 14.5))
         out.append(t(66 + tag_width(tag) + 10, y, text, 'k-legend'))
@@ -787,6 +826,222 @@ def page_problems(p, program):
     if w(f'Gamepad {n} in the {program} program', 'k-sub') > 700:
         problems.append('The program name is too long for the page heading.')
     return problems
+
+
+# ---------------------------------------------------------------- combined page
+# One more page: a single controller showing both gamepads at once, the Driver's controls in
+# blue and the Operator's in red. It is an overview, so each button gets its titles and tags
+# only; the two full pages keep the descriptions. Each row also carries its gamepad number,
+# so the page still reads when it is printed in black and white.
+#
+# Its wording comes from the two full pages, which have already passed their checks, so this
+# page never refuses to draw: a title too long for its row is set smaller, then cut short,
+# and anything else that doesn't fit is reported as a warning.
+GP_INK = {1: '#1B5FB8', 2: '#C2301C'}     # gamepad -> its text and number badge
+GP_FILL = {1: '#9CC3F5', 2: '#F5A99E'}    # gamepad -> its buttons on the controller
+BOTH_FILL = 'url(#kc-both)'               # a button both gamepads use: half and half
+C_SIZE, C_MIN_SIZE = FONTS['k-ctitle'][1], 14
+C_ROW = 21                                # between title baselines above the controller
+C_COL_TOP, C_COL_TOP_CROWDED, C_COL_BOTTOM = 228, 140, 676
+C_TOP_MIN_W = 120
+
+
+def small_tag_width(tag):
+    return w(tag, 'k-ctag') + 14
+
+
+def small_tag_pill(tag, x_right, y_top):
+    fill, text_fill, stroke = TAG_STYLE[tag]
+    width = small_tag_width(tag)
+    x = x_right - width
+    return (f'<rect x="{x:.1f}" y="{y_top:.1f}" width="{width:.1f}" height="16" rx="8" '
+            f'fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>'
+            + t(x + width / 2, y_top + 11.8, tag, 'k-ctag', 'middle', text_fill))
+
+
+def fit_title(title, room):
+    """(text, font size) that fits in room: full size if it can, else smaller, else cut short."""
+    full = w(title, 'k-ctitle')
+    if full <= room:
+        return title, C_SIZE
+    size = max(C_MIN_SIZE, math.floor(10 * C_SIZE * room / full) / 10)
+    text = title
+    while len(text) > 1 and w(text + '…', 'k-ctitle') * size / C_SIZE > room:
+        text = text[:-1].rstrip()
+    return (title if text == title else text + '…'), size
+
+
+class ComboCallout(Callout):
+    """One button on the combined page: its key cap, then a row for each gamepad that uses it."""
+    def __init__(self, control, side):
+        super().__init__(control, side)
+        self.rows = control['rows']           # [(gamepad, title, tag name or None)], gamepad 1 first
+        self.indent = self.chip_w + 8         # rows start here, to the right of the key cap
+        if side == 'top':
+            need = max(self.indent + 20 + w(title, 'k-ctitle') + (small_tag_width(tag) + 8 if tag else 0)
+                       for _, title, tag in self.rows) + 4
+            self.width = min(max(need, C_TOP_MIN_W), TOP_MAX_W)
+        else:
+            self.width = COL_W
+
+    @property
+    def top(self):
+        return TOP_SHELF - 9 - C_ROW * (len(self.rows) - 1) - 21
+
+    @property
+    def before(self):
+        return 30
+
+    @property
+    def after(self):
+        return 5 + 28 * (len(self.rows) - 1)
+
+    def svg(self):
+        n = len(self.rows)
+        if self.side == 'top':
+            x0, x1, rule = self.x0, self.x1, TOP_SHELF
+            bases = [TOP_SHELF - 9 - C_ROW * (n - 1 - i) for i in range(n)]
+        else:
+            (x0, x1), rule = COLS[self.side], self.shelf
+            bases = [rule - 9 + 28 * i for i in range(n)]    # the second row sits under the rule
+        names = '; '.join(f'gamepad {g}: {title}' for g, title, _ in self.rows)
+        out = [f'<!-- {label(self.button)}: {names} -->', '<g>', chip(self.chip, x0, bases[0] - 18.5)]
+        tx = x0 + self.indent
+        for (g, title, tag), base in zip(self.rows, bases):
+            room = x1 - tx - 20 - (small_tag_width(tag) + 8 if tag else 0)
+            text, size = fit_title(title, room)
+            out.append(f'<circle cx="{tx + 8:.1f}" cy="{base - 6.5:.1f}" r="8" fill="{GP_INK[g]}"/>')
+            out.append(t(tx + 8, base - 2, str(g), 'k-badge', 'middle', PAPER))
+            out.append(f'<text x="{tx + 20:.1f}" y="{base:.1f}" class="k-ctitle" '
+                       f'style="font-size:{size:g}px;fill:{GP_INK[g]}">{esc(text)}</text>')
+            if tag:
+                out.append(small_tag_pill(tag, x1, base - 14))
+        out.append(f'<line x1="{x0:.1f}" y1="{rule:.1f}" x2="{x1:.1f}" y2="{rule:.1f}" '
+                   f'stroke="{INK}" stroke-width="1.6"/>')
+        out.append(leader(self.points))
+        out.append('</g>')
+        return '\n'.join(out)
+
+
+def combined_page(content):
+    """The two pages merged into one: a control per button, with a row for each gamepad using it."""
+    by_button = {}
+    for p in content['pages']:
+        for c in p['controls']:
+            by_button.setdefault(c['button'], []).append((p['gamepad'], c['title'], TAGS.get(c['tag'])))
+    return {'controls': [{'button': b, 'place': 'auto', 'title': '', 'tag': 'none', 'lines': [],
+                          'rows': sorted(by_button[b], key=lambda row: row[0])}
+                         for b in BUTTONS if b in by_button]}
+
+
+def try_combined(page, sides, flip=False):
+    """try_layout for the combined page. Problems here are warnings: everything is still placed.
+    Two buttons at the same height (Square and Circle, say) can stack in either order, and
+    often only one order leaves a clear path for both lines; flip tries the other one."""
+    callouts = [ComboCallout(c, sides[c['button']]) for c in page['controls']]
+    problems = []
+    order = {b: (-i if flip else i) for i, b in enumerate(BUTTONS)}
+
+    for side in ('left', 'right'):
+        group = sorted((co for co in callouts if co.side == side), key=lambda co: (co.pref, order[co.button]))
+        items = [(co.pref, co.before, co.after) for co in group]
+        pos = (stack(items, C_COL_TOP, C_COL_BOTTOM, (20, 16, 12, 9))
+               or stack(items, C_COL_TOP_CROWDED, C_COL_BOTTOM, (16, 12, 9, 6, 3)))
+        if pos is None:
+            problems.append(f'Combined page, {side} side: its {len(group)} buttons don\'t fit in the column, '
+                            'so some of them overlap.')
+            step = (C_COL_BOTTOM - C_COL_TOP_CROWDED - 60) / max(1, len(group) - 1)
+            pos = [C_COL_TOP_CROWDED + 30 + i * step for i in range(len(group))]
+        for co, y in zip(group, pos):
+            co.shelf = y
+
+    top = sorted((co for co in callouts if co.side == 'top'), key=lambda co: (co.pref, order[co.button]))
+    pos = stack([(co.pref, co.width / 2, co.width / 2) for co in top], TOP_X0, TOP_X1, (28, 20, 12))
+    if pos is None:
+        problems.append(f'Combined page, above the controller: {", ".join(label(co.button) for co in top)} '
+                        "don't fit side by side, so they overlap.")
+        step = (TOP_X1 - TOP_X0) / len(top)
+        pos = [TOP_X0 + (i + 0.5) * step for i in range(len(top))]
+    for co, x in zip(top, pos):
+        co.x0, co.x1 = x - co.width / 2, x + co.width / 2
+
+    order_ = top + sorted((co for co in callouts if co.side != 'top'), key=lambda co: (co.shelf, co.side))
+    top_boxes = [(Rect(co.x0 - 6, co.top - 4, co.x1 + 6, TOP_SHELF + 3), 0) for co in top]
+    for _ in range(3):
+        failed = route_all(order_, top_boxes)
+        if not failed:
+            break
+        order_ = failed + [co for co in order_ if co not in failed]
+    for co in failed:
+        problems.append(f'Combined page, {label(co.button)}: there is no clear path for its line, '
+                        'so it crosses another button or line.')
+    return callouts, problems
+
+
+def combined_header(content):
+    r1, r2 = (p['role'] for p in content['pages'])
+    out = []
+    for g, cx in ((1, 74), (2, 140)):
+        out.append(hexagon(cx, 82, 36, fill=GP_INK[g], stroke=INK, stroke_width=2.6))
+        out.append(t(cx, 98, str(g), 'k-num2', 'middle', PAPER))
+    out += [t(192, 92, 'All Controls', 'k-role'),
+            t(194, 120, f'{content["program"]}: {r1} in blue, {r2} in red', 'k-sub', fill=INK_SOFT),
+            t(1060, 84, f'Gamepad 1: {CONNECT[1]}', 'k-conn', 'end'),
+            t(1060, 106, f'Gamepad 2: {CONNECT[2]}', 'k-conn', 'end')]
+    return '\n'.join(out)
+
+
+def combined_footer(content, source_line):
+    r1, r2 = (p['role'] for p in content['pages'])
+    out = [f'<rect x="40" y="690" width="1020" height="112" rx="12" fill="{PANEL}" stroke="{WAX_LINE}" stroke-width="1"/>',
+           t(66, 722, 'Key', 'k-head')]
+    x = 120
+    for fill, stroke, text in ((GP_FILL[1], INK, f'{r1} (gamepad 1)'), (GP_FILL[2], INK, f'{r2} (gamepad 2)'),
+                               (BOTH_FILL, INK, 'Both'), (WAX, WAX_LINE, 'Not used')):
+        out.append(f'<circle cx="{x + 9:.1f}" cy="716" r="9" fill="{fill}" stroke="{stroke}" stroke-width="1.8"/>')
+        out.append(t(x + 26, 722, text, 'k-legend'))
+        x += 26 + w(text, 'k-legend') + 34
+    x = 120
+    for tag, text in TAG_HELP:
+        out.append(tag_pill(tag, x + tag_width(tag), 752 - 14.5))
+        out.append(t(x + tag_width(tag) + 10, 752, text, 'k-legend'))
+        x += tag_width(tag) + 10 + w(text, 'k-legend') + 34
+    out.append(t(120, 782, f'This page only names what each button is for. The full sheet ({PDF_NAME}) '
+                           'says what each one does.', 'k-legend', fill=INK_SOFT))
+    out.append(t(40, 836, source_line, 'k-src'))
+    return '\n'.join(out)
+
+
+def build_combined(content, font_url='fonts/'):
+    """Returns (html, warnings) for the one-page sheet. Call it only on content that build() accepted."""
+    program = content['program']
+    page = combined_page(content)
+    callouts, warnings = layout_page(page, try_combined)
+    if warnings:
+        other = layout_page(page, lambda pg, sides: try_combined(pg, sides, flip=True))
+        if len(other[1]) < len(warnings):
+            callouts, warnings = other
+    owners = {}
+    for co in callouts:
+        for key in (co.button, BUTTONS[co.button].group):
+            owners.setdefault(key, set()).update(g for g, _, _ in co.rows)
+    aria = (f'Both gamepads\' controls for {program}: '
+            + '; '.join(f'{label(co.button)}: ' + ', '.join(f'gamepad {g} {title}' for g, title, _ in co.rows)
+                        for co in callouts))
+    parts = [f'<svg class="sheet" viewBox="0 0 1100 850" role="img" aria-label="{esc(aria)}" '
+             f'xmlns="http://www.w3.org/2000/svg">',
+             '<!-- ============ Both gamepads on one controller ============ -->',
+             '<defs><linearGradient id="kc-both" x1="0" y1="0" x2="1" y2="0">'
+             f'<stop offset="50%" stop-color="{GP_FILL[1]}"/><stop offset="50%" stop-color="{GP_FILL[2]}"/>'
+             '</linearGradient></defs>',
+             combined_header(content), controller(owners, owners)]
+    parts += [co.svg() for co in callouts]
+    parts.append(combined_footer(content, source_line(content)))
+    parts.append('</svg>')
+    about = (f'Both gamepads of opmodes/{SOURCE_NAME} on one landscape Letter page: gamepad 1 in blue,\n'
+             f'  gamepad 2 in red. Print it from a browser (landscape, no margins) or use {COMBINED_PDF_NAME}.')
+    return html_doc(f'{program}: both gamepads on one page', about, ['\n'.join(parts)], font_url), warnings
+
 
 
 # ---------------------------------------------------------------- content checks
@@ -892,6 +1147,12 @@ body {{ margin: 0; padding: 24px 12px; display: flex; flex-direction: column; al
 .k-pad {{ font-weight: 700; font-size: 14px; }}
 .k-src {{ font-weight: 400; font-size: 13px; }}
 .sheet .k-src {{ fill: {INK_SOFT}; }}
+.sheet .k-num2, .sheet .k-ctitle, .sheet .k-badge {{
+  font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif; }}
+.k-num2 {{ font-weight: 700; font-size: 48px; }}
+.k-ctitle {{ font-weight: 700; font-size: 19px; }}
+.k-ctag {{ font-weight: 600; font-size: 11px; }}
+.k-badge {{ font-weight: 700; font-size: 13px; }}
 """
 
 
@@ -904,6 +1165,38 @@ def source_line(content):
         when = ''
     made = f'Made from {SOURCE_NAME}' + (f' (commit {commit})' if commit else '') + when + '.'
     return made + ' When the button code changes, print a fresh copy from doc/controls on GitHub.'
+
+
+def md(s):
+    """Escapes the characters Markdown would read as formatting."""
+    return ''.join('\\' + ch if ch in '\\`*_[]<>|' else ch for ch in s)
+
+
+def build_text(content):
+    """The same wording as the drawn sheet, as Markdown: readable as plain text, and as a
+    formatted page on GitHub. Call it only on content that build() accepted."""
+    program = content['program']
+    out = [f'# {md(program)}: gamepad controls',
+           '',
+           f'<!-- Generated by doc/controls/generator/render.py from cheatsheet.json: don\'t edit this file,',
+           '     edit cheatsheet.json (see README.md). -->',
+           '',
+           'The text version of the printable cheat sheet, with the same wording. '
+           'The PDF and page images are linked from [README.md](README.md).',
+           '',
+           ' '.join(f'**{tag}**: {text[0].lower() + text[1:]}.' for tag, text in TAG_HELP)]
+    for p in content['pages']:
+        n = p['gamepad']
+        out += ['', f'## Gamepad {n}: {md(p["role"])}', '',
+                f'Connect as gamepad {n}: {CONNECT[n]}.', '']
+        for c in p['controls']:
+            tag = f' ({TAGS[c["tag"]].lower()})' if c['tag'] in TAGS else ''
+            out.append(f'- **{label(c["button"])}**: {md(c["title"])}{tag}. ' + md(' '.join(c['lines'])))
+        if p['notes']:
+            out += ['', 'Good to know:', '']
+            out += [f'- {md(note)}' for note in p['notes']]
+    out += ['', '---', '', md(source_line(content)), '']
+    return '\n'.join(out)
 
 
 def build(content, font_url='fonts/'):
@@ -926,15 +1219,21 @@ def build(content, font_url='fonts/'):
         parts.append(footer(p, source_line(content)))
         parts.append('</svg>')
         pages_svg.append('\n'.join(parts))
-    doc = f"""<!DOCTYPE html>
+    about = (f'Button cheat sheet for opmodes/{SOURCE_NAME}, one landscape Letter page per gamepad.\n'
+             f'  Print it from a browser (landscape, no margins) or use {PDF_NAME}.')
+    return html_doc(f'{program}: gamepad cheat sheet', about, pages_svg, font_url), problems
+
+
+def html_doc(title, about, pages_svg, font_url):
+    body = '\n'.join(pages_svg)
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(program)}: gamepad cheat sheet</title>
+<title>{esc(title)}</title>
 <!--
-  Button cheat sheet for opmodes/{SOURCE_NAME}, one landscape Letter page per gamepad.
-  Print it from a browser (landscape, no margins) or use {PDF_NAME}.
+  {about}
   Generated by doc/controls/generator/render.py from cheatsheet.json: don't edit this file,
   edit cheatsheet.json (see README.md). Fonts: Barlow and Barlow Condensed
   (SIL Open Font License, see fonts/OFL.txt).
@@ -942,12 +1241,10 @@ def build(content, font_url='fonts/'):
 <style>{css(font_url)}</style>
 </head>
 <body>
-{pages_svg[0]}
-{pages_svg[1]}
+{body}
 </body>
 </html>
 """
-    return doc, problems
 
 
 # ---------------------------------------------------------------- PDF and PNG
@@ -969,7 +1266,7 @@ def run(args):
     return result.stdout
 
 
-def make_pdf(html_path, pdf_path):
+def make_pdf(html_path, pdf_path, page_count=2):
     args = [find_chrome(), '--headless=new', '--disable-gpu', '--no-pdf-header-footer',
             f'--print-to-pdf={pdf_path}', html_path.as_uri()]
     if os.environ.get('GITHUB_ACTIONS'):
@@ -977,12 +1274,12 @@ def make_pdf(html_path, pdf_path):
     run(args)
     info = run(['pdfinfo', str(pdf_path)])
     pages = next((line.split()[-1] for line in info.splitlines() if line.startswith('Pages:')), '?')
-    if pages != '2':
-        raise SystemExit(f'The PDF has {pages} pages instead of 2.')
+    if pages != str(page_count):
+        raise SystemExit(f'{Path(pdf_path).name} has {pages} pages instead of {page_count}.')
     fonts = run(['pdffonts', str(pdf_path)]).splitlines()[2:]
     other = [line.split()[0] for line in fonts if 'Barlow' not in line.split()[0]]
     if other:
-        raise SystemExit(f'The PDF uses fonts other than Barlow ({", ".join(other)}): '
+        raise SystemExit(f'{Path(pdf_path).name} uses fonts other than Barlow ({", ".join(other)}): '
                          'a font file did not load, or the text has a character Barlow lacks.')
 
 
@@ -1020,11 +1317,12 @@ def main():
     ap.add_argument('--check', action='store_true', help='only check cheatsheet.json')
     ap.add_argument('--force', action='store_true', help='rewrite the PDF and PNGs even if the HTML is unchanged')
     ap.add_argument('--content', type=Path, default=CONTENT_FILE, help='content file (default: cheatsheet.json)')
-    ap.add_argument('--out', type=Path, default=CONTROLS_DIR, help='output folder (default: doc/controls)')
+    ap.add_argument('--out', type=Path, default=OUT_DIR,
+                    help='folder for the HTML, PDF and PNGs (default: doc/controls/out)')
     args = ap.parse_args()
 
     content = load_content(args.content)
-    font_url = 'fonts/' if args.out.resolve() == CONTROLS_DIR else FONT_DIR.as_uri() + '/'
+    font_url = '../fonts/' if args.out.resolve() == OUT_DIR else FONT_DIR.as_uri() + '/'
     doc, problems = build(content, font_url)
     if problems:
         print('The cheat sheet has problems, so nothing was written:')
@@ -1037,22 +1335,40 @@ def main():
 
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
-    html_path, pdf_path = out / HTML_NAME, out / PDF_NAME
-    unchanged = html_path.exists() and html_path.read_text(encoding='utf-8') == doc
-    complete = pdf_path.exists() and all((out / name).exists() for name in PNG_NAMES)
+    combined, warnings = build_combined(content, font_url)
+    for msg in warnings:    # the one-page sheet is still drawn; see build_combined
+        print(f'::warning::{msg}' if os.environ.get('GITHUB_ACTIONS') else f'Warning: {msg}')
+    html_path, combined_html_path = out / HTML_NAME, out / COMBINED_HTML_NAME
+    text_path = args.content.resolve().parent / TEXT_NAME
+    text = build_text(content)
+    text_unchanged = text_path.exists() and text_path.read_text(encoding='utf-8') == text
+    unchanged = all(path.exists() and path.read_text(encoding='utf-8') == html_text
+                    for path, html_text in ((html_path, doc), (combined_html_path, combined)))
+    complete = all((out / name).exists() for name in (PDF_NAME, *PNG_NAMES, COMBINED_PDF_NAME, COMBINED_PNG_NAME))
     if unchanged and complete and not args.force:
-        print('The cheat sheet is already up to date.')
+        if text_unchanged:
+            print('The cheat sheet is already up to date.')
+        else:
+            text_path.write_text(text, encoding='utf-8')
+            print(f'Wrote {text_path}; the drawn sheet is already up to date.')
         return 0
     with tempfile.TemporaryDirectory(dir=out) as tmp:
-        tmp_html = Path(tmp) / HTML_NAME
-        tmp_html.write_text(doc.replace(f'url({font_url}', f'url({FONT_DIR.as_uri()}/'), encoding='utf-8')
-        tmp_pdf = Path(tmp) / PDF_NAME
-        make_pdf(tmp_html, tmp_pdf)
-        pngs = make_pngs(tmp_pdf, tmp, 300, PNG_NAMES)
-        for src in [tmp_pdf] + pngs:
+        made = []
+        for html_text, html_name, pdf_name, png_names in (
+                (doc, HTML_NAME, PDF_NAME, PNG_NAMES),
+                (combined, COMBINED_HTML_NAME, COMBINED_PDF_NAME, (COMBINED_PNG_NAME,))):
+            tmp_html = Path(tmp) / html_name
+            tmp_html.write_text(html_text.replace(f'url({font_url}', f'url({FONT_DIR.as_uri()}/'), encoding='utf-8')
+            tmp_pdf = Path(tmp) / pdf_name
+            make_pdf(tmp_html, tmp_pdf, len(png_names))
+            made += [tmp_pdf] + make_pngs(tmp_pdf, tmp, 300, png_names)
+        for src in made:    # only once every file has been made, so the two sheets never disagree
             shutil.move(src, out / src.name)
     html_path.write_text(doc, encoding='utf-8')
-    print(f'Wrote {html_path.name}, {PDF_NAME} and {len(PNG_NAMES)} page images in {out}')
+    combined_html_path.write_text(combined, encoding='utf-8')
+    text_path.write_text(text, encoding='utf-8')   # last, so it never gets ahead of the drawn sheet
+    print(f'Wrote {text_path}, and in {out}: {PDF_NAME} and {len(PNG_NAMES)} page images, '
+          f'{COMBINED_PDF_NAME} and {COMBINED_PNG_NAME}, and the HTML they were made from')
     return 0
 
 

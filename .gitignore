@@ -83,5 +83,9 @@ lint/tmp/
 ## FTC Binary Docs
 **/competition-manual*.pdf
 
+# Drawn gamepad cheat sheet (HTML, PDF, PNGs). The workflow uploads the PDF and PNGs to a
+# public URL instead; see doc/controls/README.md.
+doc/controls/out/
+
 # Python bytecode from the skill scripts and their tests
 __pycache__/
