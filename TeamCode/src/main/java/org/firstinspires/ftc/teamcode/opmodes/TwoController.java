@@ -28,7 +28,9 @@ public class TwoController extends OpMode {
     private GamepadEx driver1;
     private GamepadEx driver2;
     private Drivetrain.DriveState driveState;
-    private double limiter;
+    private double driveLimiter;
+    private double fastLimit;
+    private double slowLimit;
 
     @Override
     public void init() {
@@ -45,7 +47,9 @@ public class TwoController extends OpMode {
         driver2 = new GamepadEx(gamepad2);
 
         driveState = Drivetrain.DriveState.ROBOT_CENTRIC;
-        limiter = 0.5;
+        fastLimit = 1.0;
+        slowLimit = 0.6;
+        driveLimiter = fastLimit;
 
         // Initialize turret
         CommandScheduler.getInstance().schedule(robot.resetTurret());
@@ -59,10 +63,10 @@ public class TwoController extends OpMode {
                         () -> (driveState == Drivetrain.DriveState.FIELD_CENTRIC)
                 ));
 
-        // Fast Button
-        driver1.getGamepadButton(GamepadKeys.Button.CROSS)
-                .whenHeld(new InstantCommand(() -> limiter = 0.8))
-                .whenReleased(new InstantCommand(() -> limiter = 0.5));
+        // Drive Slow: Left Trigger (While Held)
+        new Trigger(triggerPressed(driver1, GamepadKeys.Trigger.LEFT_TRIGGER))
+                .whenActive(new InstantCommand(() -> driveLimiter = slowLimit))
+                .whenInactive(new InstantCommand(() -> driveLimiter = fastLimit));
 
         // Intake Start/Stop Button
         driver1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
@@ -204,11 +208,11 @@ public class TwoController extends OpMode {
         driver1.readButtons();
         driver2.readButtons();
 
-        robot.drive(driveState, driver1, limiter);
+        robot.drive(driveState, driver1, driveLimiter);
 
         telemetry.addData("Alliance", TransferData.ALLIANCE);
         telemetry.addData("Drive Mode", driveState);
-        telemetry.addData("Drive Limiter", limiter);
+        telemetry.addData("Drive Limiter", driveLimiter);
         robot.getTelemetry();
         telemetry.update();
     }
@@ -218,4 +222,5 @@ public class TwoController extends OpMode {
         // Reset Command Scheduler
         CommandScheduler.getInstance().reset();
     }
+
 }

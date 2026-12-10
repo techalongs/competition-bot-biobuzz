@@ -25,7 +25,7 @@ public class Launcher extends SubsystemBase {
     private final MotorEx flywheel;
     private final ServoEx turret;
     private final ServoEx switcher;
-    private final LogitechCamera camera;
+//    private final LogitechCamera camera;
 
     public enum SwitcherPosition {
         POLLEN(0.25),
@@ -52,7 +52,7 @@ public class Launcher extends SubsystemBase {
         this.switcher.setInverted(false);
         // pollen = 0, nectar = 1
 
-        this.camera = new LogitechCamera(hardwareMap, camera);
+        //this.camera = new LogitechCamera(hardwareMap, camera);
     }
 
     public void startLauncher() {
