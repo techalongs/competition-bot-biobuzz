@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
@@ -72,7 +73,7 @@ public class TwoController extends OpMode {
         driver1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenPressed(new ConditionalCommand(
                         robot.stopIntake(),
-                        robot.startIntake(),
+                        new SequentialCommandGroup(robot.startIntake(), robot.startTransfer()),
                         () -> (robot.getIntakeState() == Intake.IntakeState.ON)
                 ));
 
@@ -80,7 +81,7 @@ public class TwoController extends OpMode {
         driver1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(new ConditionalCommand(
                         robot.stopIntake(),
-                        robot.ejectIntake(),
+                        new SequentialCommandGroup(robot.ejectIntake(), robot.ejectTransfer()),
                         () -> (robot.getIntakeState() == Intake.IntakeState.REVERSE)
                 ));
 
