@@ -11,7 +11,6 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 public class Launcher extends SubsystemBase {
     // Flywheel speeds are in encoder ticks per second (28 ticks per motor turn, so 1120 = 2400 RPM).
-    // TODO: Measure the flower and hive speeds. As raw power they were ~0.18 = flower, ~0.5 = hive.
     private static final double DEFAULT_SHOOT_VELOCITY = 1120;
     // Full power tops out near 2500, so this leaves some power spare to recover after a shot.
     private static final double MAX_SHOOT_VELOCITY = 2300;
@@ -29,6 +28,7 @@ public class Launcher extends SubsystemBase {
     private boolean running = false;
     // Same idea for the switcher. It isn't moved until first commanded, so this
     // starts as an assumption.
+
     private SwitcherPosition switcherPosition;
     private final MotorEx flywheel;
     private final ServoEx turret;
@@ -47,7 +47,7 @@ public class Launcher extends SubsystemBase {
     }
 
     public Launcher(HardwareMap hardwareMap, String flywheel, String turret, String switcher, String camera) {
-        this.flywheel = new MotorEx(hardwareMap, flywheel, Motor.GoBILDA.BARE); // TODO: add customCPR (28?) and customRPM (6000?)
+        this.flywheel = new MotorEx(hardwareMap, flywheel, Motor.GoBILDA.BARE);
         this.flywheel.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT);
         this.flywheel.setInverted(false);
         this.flywheel.setRunMode(Motor.RunMode.VelocityControl);
@@ -60,7 +60,7 @@ public class Launcher extends SubsystemBase {
         this.flywheel.setBuffer(1.0); // the default of 0.9 would cut every target speed by 10%
 
         // -45 to 30 degrees (possible total 80-86)
-        this.turret = new ServoEx(hardwareMap, turret, 0, 86); // TODO: Test and ensure range
+        this.turret = new ServoEx(hardwareMap, turret, 0, 86); // TODO: Recalibrate range
         this.turret.setInverted(false);
 
         this.switcher = new ServoEx(hardwareMap, switcher, 0.8);
