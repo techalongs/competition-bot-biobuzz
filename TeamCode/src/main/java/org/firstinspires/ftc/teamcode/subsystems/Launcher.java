@@ -29,7 +29,7 @@ public class Launcher extends SubsystemBase {
     private boolean running = false;
     // Same idea for the switcher. It isn't moved until first commanded, so this
     // starts as an assumption.
-    private SwitcherPosition switcherPosition = SwitcherPosition.POLLEN;
+    private SwitcherPosition switcherPosition;
     private final MotorEx flywheel;
     private final ServoEx turret;
     private final ServoEx switcher;
@@ -37,7 +37,7 @@ public class Launcher extends SubsystemBase {
 
     public enum SwitcherPosition {
         POLLEN(0.25),
-        NECTAR(0.8);
+        NECTAR(0.85);
 
         final double pos;
 
@@ -141,6 +141,10 @@ public class Launcher extends SubsystemBase {
 
     public double getPower() {
         return flywheel.getRawPower();
+    }
+
+    public double getTargetVelocity() {
+        return shootVel;
     }
 
     public double getVelocity() {

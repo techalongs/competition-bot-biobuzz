@@ -241,6 +241,7 @@ public class Robot {
         telemetry.addLine("--------------------");
         // telemetry.addData("Launcher Power", launcher.getPower());
         telemetry.addData("Launcher Velocity", launcher.getVelocity());
+        telemetry.addData("Launcher Target Velocity", launcher.getTargetVelocity());
         // telemetry.addData("Launcher Set Speed", launcher.getShootPower());
         telemetry.addData("Switcher Position", launcher.getSwitcherPosition());
         telemetry.addData("Turret Angle", launcher.getAngle());
