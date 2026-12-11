@@ -86,5 +86,6 @@ public class Auto extends OpMode {
         // The scheduler is shared between OpModes. Without this, TeleOp would keep running
         // Auto's commands and its launcher, which could spin the flywheel by itself.
         CommandScheduler.getInstance().reset();
+        TransferData.autoEndPose = follower.pose();
     }
 }
