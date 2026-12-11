@@ -26,7 +26,7 @@ For each button there is:
 - `lines`: one to three short lines of description
 - `place`: `auto`, or `top`, `left` or `right` to move a callout that doesn't fit
 
-To check your edit before pushing, run `python doc/controls/generator/render.py --check`. It lists anything that won't fit, such as a line that is too long.
+To check your edit before pushing, run `doc/controls/generator/render.py --check` (see [below](#running-it-on-your-own-computer) for what to install first). It lists anything that won't fit, such as a line that is too long.
 
 ## How it works
 
@@ -35,11 +35,15 @@ To check your edit before pushing, run `python doc/controls/generator/render.py 
 - `generator/prompt.md` holds Claude's instructions: how to read the bindings, and how to write for the drive team.
 - `.github/workflows/controls-cheatsheet.yml` runs both on GitHub. It needs the repository secret `ANTHROPIC_API_KEY`.
 
-To run it on your own computer: `pip install -r doc/controls/generator/requirements.txt`, have Google Chrome and poppler installed (`brew install poppler` on a Mac), then:
+## Running it on your own computer
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), Google Chrome and poppler (`brew install uv poppler` on a Mac). Then run the scripts directly:
 
 ```bash
-python doc/controls/generator/render.py              # redraw the sheet from cheatsheet.json
-ANTHROPIC_API_KEY=... python doc/controls/generator/update.py --force   # ask Claude to recheck it
+doc/controls/generator/render.py              # redraw the sheet from cheatsheet.json
+ANTHROPIC_API_KEY=... doc/controls/generator/update.py --force   # ask Claude to recheck it
 ```
+
+uv gets the right Python and the packages each script lists at its top, so there is nothing to `pip install`. On Windows, put `uv run` in front: `uv run doc/controls/generator/render.py`.
 
 Fonts: Barlow and Barlow Condensed, under the SIL Open Font License ([`fonts/OFL.txt`](fonts/OFL.txt)).

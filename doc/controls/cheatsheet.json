@@ -1,9 +1,9 @@
 {
   "about": "Wording for the gamepad cheat sheet (two-controller-cheatsheet.*). A GitHub workflow keeps it in step with TwoController.java on master; you can also edit it by hand. See README.md.",
   "program": "Two Controller TeleOp",
-  "source_commit": "c6f12dc6a6a84ea1083d9ddffeb4f19a7d671cfb",
-  "checked_commit": "c6f12dc6a6a84ea1083d9ddffeb4f19a7d671cfb",
-  "updated": "2026-12-04",
+  "source_commit": "c631a7e559ec5fc3d6ab0d0c9276a3891b35c0f0",
+  "checked_commit": "c631a7e559ec5fc3d6ab0d0c9276a3891b35c0f0",
+  "updated": "2026-12-09",
   "pages": [
     {
       "gamepad": 1,
@@ -50,14 +50,15 @@
           "place": "auto"
         },
         {
-          "button": "cross",
-          "title": "Fast mode",
+          "button": "L2",
+          "title": "Slow mode",
           "tag": "hold",
           "lines": [
-            "Hold for more speed.",
-            "Normal is 0.5, fast is 0.8."
+            "Drives slower while held.",
+            "Normal is 1.0, slow is 0.6.",
+            "Shown as Drive Limiter."
           ],
-          "place": "auto"
+          "place": "left"
         },
         {
           "button": "right_stick",
@@ -82,11 +83,11 @@
       "controls": [
         {
           "button": "L1",
-          "title": "Gate",
-          "tag": "toggle",
+          "title": "Gate and switcher",
+          "tag": "none",
           "lines": [
-            "First press opens.",
-            "Next press closes."
+            "Hold it: Cross works the gate,",
+            "Square moves the switcher."
           ],
           "place": "auto"
         },
@@ -129,7 +130,7 @@
           "lines": [
             "Spins the flywheel."
           ],
-          "place": "auto"
+          "place": "right"
         },
         {
           "button": "options",
@@ -164,7 +165,18 @@
           "title": "Transfer",
           "tag": "toggle",
           "lines": [
-            "Runs it forward."
+            "Runs it forward.",
+            "L1 held: gate opens/closes."
+          ],
+          "place": "auto"
+        },
+        {
+          "button": "square",
+          "title": "Lifter",
+          "tag": "toggle",
+          "lines": [
+            "At bottom: raises it.",
+            "Otherwise stops the lifter."
           ],
           "place": "auto"
         }
@@ -172,8 +184,8 @@
       "notes": [
         "When you let go of the D-pad, anything that was already running keeps running.",
         "Launcher power starts at 0.70. The Driver Station shows it as Launcher Set Speed.",
-        "The turret moves to its start position when you press INIT. Keep hands clear.",
-        "The lifter has no buttons yet."
+        "Turret and switcher (to Pollen) move on INIT. Keep hands clear.",
+        "The lifter keeps pushing up at the top until Square stops it. No button lowers it."
       ]
     }
   ]

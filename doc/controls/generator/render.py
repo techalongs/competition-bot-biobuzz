@@ -1,10 +1,20 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.13"
+# dependencies = [
+#     "fonttools==4.69.1",
+#     "brotli==1.2.1",
+# ]
+# ///
 """Draws the gamepad cheat sheet from doc/controls/cheatsheet.json.
 
-    python doc/controls/generator/render.py           # check, write the HTML, and if it
-                                                      # changed, the PDF and page PNGs
-    python doc/controls/generator/render.py --check   # only check cheatsheet.json
-    python doc/controls/generator/render.py --force   # redo the PDF and PNGs anyway
+    doc/controls/generator/render.py           # check, write the HTML, and if it
+                                               # changed, the PDF and page PNGs
+    doc/controls/generator/render.py --check   # only check cheatsheet.json
+    doc/controls/generator/render.py --force   # redo the PDF and PNGs anyway
+
+uv installs the packages listed above on the first run. update.py imports this file, so
+keep the same versions in its list.
 
 Each page is one SVG in 1/100-inch units (1100 x 850 = US Letter landscape), so the
 screen view and the printed page match. The layout is automatic: every button the JSON

@@ -63,7 +63,7 @@ opmodes/  (TeleOp/Auto OpModes)  ──>  Robot  ──>  subsystems/  ──>  
 
 A printable sheet of the `TwoController` button bindings for the drive team. The wording lives in `doc/controls/cheatsheet.json`; `doc/controls/generator/render.py` lays out and draws the HTML, PDF, and page PNGs from it. Never edit those outputs by hand.
 
-The `Controls cheat sheet` workflow (`.github/workflows/controls-cheatsheet.yml`) keeps the sheet current. It runs on pushes to master that change `TwoController.java`, `Robot.java`, or a subsystem, uses Claude through the Anthropic API (`generator/update.py`, secret `ANTHROPIC_API_KEY`) to update `cheatsheet.json`, redraws the sheet, and commits the result. When you change bindings, you don't need to touch the sheet; to fix wording, edit `cheatsheet.json`. The generator is Python 3.13 with the packages in `generator/requirements.txt`, plus Chrome and poppler; see `doc/controls/README.md`.
+The `Controls cheat sheet` workflow (`.github/workflows/controls-cheatsheet.yml`) keeps the sheet current. It runs on pushes to master that change `TwoController.java`, `Robot.java`, or a subsystem, uses Claude through the Anthropic API (`generator/update.py`, secret `ANTHROPIC_API_KEY`) to update `cheatsheet.json`, redraws the sheet, and commits the result. When you change bindings, you don't need to touch the sheet; to fix wording, edit `cheatsheet.json`. The generator scripts are uv scripts: run them directly (`doc/controls/generator/render.py --check`) and uv supplies Python 3.13+ and the packages listed in each script's header. They also need Chrome and poppler; see `doc/controls/README.md`.
 
 ## Rules documents (`doc/ftc-rules/`)
 
