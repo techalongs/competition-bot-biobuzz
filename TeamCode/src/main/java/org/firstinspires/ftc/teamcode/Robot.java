@@ -97,11 +97,11 @@ public class Robot {
     }
 
     public Command increaseLauncherSpeed() {
-        return new InstantCommand(launcher::increaseShootPower);
+        return new InstantCommand(launcher::increaseShootVel);
     }
 
     public Command decreaseLauncherSpeed() {
-        return new InstantCommand(launcher::decreaseShootPower);
+        return new InstantCommand(launcher::decreaseShootVel);
     }
 
     /**
@@ -235,8 +235,9 @@ public class Robot {
 
     public void getTelemetry() {
         telemetry.addLine("--------------------");
-        telemetry.addData("Launcher Power", launcher.getPower());
-        telemetry.addData("Launcher Set Speed", launcher.getShootPower());
+        // telemetry.addData("Launcher Power", launcher.getPower());
+        telemetry.addData("Launcher Velocity", launcher.getVelocity());
+        // telemetry.addData("Launcher Set Speed", launcher.getShootPower());
         telemetry.addData("Switcher Position", launcher.getSwitcherPosition());
         telemetry.addData("Turret Angle", launcher.getAngle());
         telemetry.addData("Detection Angle", launcher.getClusterAngle());

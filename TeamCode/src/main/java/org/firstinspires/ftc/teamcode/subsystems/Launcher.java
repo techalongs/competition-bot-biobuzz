@@ -10,12 +10,12 @@ import org.firstinspires.ftc.teamcode.hardware.LogitechCamera;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 public class Launcher extends SubsystemBase {
-    private static final double DEFAULT_SHOOT_POWER = 0.7; // ~0.18 = flower, ~0.5 = hive
+    private static final double DEFAULT_SHOOT_VELOCITY = 1120; // ~0.18 = flower, ~0.5 = hive
     private static final double MIN_SHOOT_POWER = 0.0;
     private static final double MAX_SHOOT_POWER = 1.0;
-    private static final double SHOOT_POWER_STEP = 0.01; // per Options + DPad Up/Down press
+    private static final double SHOOT_VELOCITY_STEP = 10; // per Options + DPad Up/Down press
 
-    private double shootPower = DEFAULT_SHOOT_POWER;
+    private double shootVel = DEFAULT_SHOOT_VELOCITY;
     // Remember what we commanded: reading power back from the hardware can be
     // slightly off (hub rounding), so exact comparisons on it are unreliable.
     private boolean running = false;
@@ -39,10 +39,13 @@ public class Launcher extends SubsystemBase {
     }
 
     public Launcher(HardwareMap hardwareMap, String flywheel, String turret, String switcher, String camera) {
-        this.flywheel = new MotorEx(hardwareMap, flywheel); // TODO: add customCPR (28?) and customRPM (6000?)
+        this.flywheel = new MotorEx(hardwareMap, flywheel, Motor.GoBILDA.BARE); // TODO: add customCPR (28?) and customRPM (6000?)
         this.flywheel.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT);
         this.flywheel.setInverted(false);
-        this.flywheel.setRunMode(Motor.RunMode.RawPower);
+        this.flywheel.setRunMode(Motor.RunMode.VelocityControl);
+
+        this.flywheel.setVeloCoefficients(0.00025, 0, 0);
+        this.flywheel.setFeedforwardCoefficients(0.176040417, 0.000328777);
 
         // -45 to 30 degrees (possible total 80-86)
         this.turret = new ServoEx(hardwareMap, turret, 0, 86); // TODO: Test and ensure range
@@ -56,37 +59,37 @@ public class Launcher extends SubsystemBase {
     }
 
     public void startLauncher() {
-        this.flywheel.set(shootPower);
+        this.flywheel.set(shootVel);
         running = true;
     }
 
-    public void increaseShootPower() {
-        adjustShootPower(SHOOT_POWER_STEP);
+    public void increaseShootVel() {
+        adjustShootVel(SHOOT_VELOCITY_STEP);
     }
 
-    public void decreaseShootPower() {
-        adjustShootPower(-SHOOT_POWER_STEP);
+    public void decreaseShootVel() {
+        adjustShootVel(-SHOOT_VELOCITY_STEP);
     }
 
     /**
      * Changes the flywheel's shooting power by {@code delta}, clamped to [0, 1].
      * If the flywheel is running, the new power is sent to the motor right away.
      */
-    private void adjustShootPower(double delta) {
-        double newPower = Math.max(MIN_SHOOT_POWER, Math.min(MAX_SHOOT_POWER, shootPower + delta));
+    private void adjustShootVel(double delta) {
+        // double newPower = Math.max(MIN_SHOOT_POWER, Math.min(MAX_SHOOT_POWER, shootPower + delta));
         // Round to 4 decimals so repeated steps don't drift (e.g. 0.30000000000000004)
-        shootPower = Math.round(newPower * 10000) / 10000.0;
+        // shootVel = Math.round(newPower * 10000) / 10000.0;
         if (running) {
-            flywheel.set(shootPower);
+            flywheel.set(shootVel);
         }
     }
 
-    public double getShootPower() {
-        return shootPower;
-    }
+    // public double getShootPower() {
+        // return shootPower;
+    // }
 
     public void stopLauncher() {
-        this.flywheel.set(0);
+        this.flywheel.setVelocity(0);
         running = false;
     }
 
@@ -122,6 +125,10 @@ public class Launcher extends SubsystemBase {
 
     public double getPower() {
         return flywheel.getRawPower();
+    }
+
+    public double getVelocity() {
+        return flywheel.getVelocity();
     }
 
     public double getAngle() {

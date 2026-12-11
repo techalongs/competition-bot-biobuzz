@@ -47,6 +47,7 @@ public class PIDTuner extends OpMode {
     public void loop() {
         flywheel.setVelocity(1);
 
+        telemetry.addData("Motor Position", flywheel.motor.getCurrentPosition());
         telemetry.addData("Raw Power", flywheel.getRawPower());
 
     }
