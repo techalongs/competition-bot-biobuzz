@@ -9,6 +9,7 @@ import com.seattlesolvers.solverslib.command.LambdaCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.hardware.LED;
 import org.firstinspires.ftc.teamcode.hardware.NewIMU;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Feeder;
@@ -30,6 +31,7 @@ public class Robot {
     private final Lifter lifter;
     private final Telemetry telemetry;
     private final NewIMU imu;
+    private final LED light;
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry) {
         imu = new NewIMU(hardwareMap, "imu");
@@ -42,6 +44,8 @@ public class Robot {
         // launcher.setDefaultCommand(autoaim()); TODO: Fix
 
         lifter = new Lifter(hardwareMap, "lifterLifter", "lifterKicker", "lifterGate", "lifterUp", "lifterDown");
+
+        light = new LED(hardwareMap, "light");
 
         this.telemetry = telemetry;
     }
@@ -204,6 +208,10 @@ public class Robot {
 
     public Command closeGate() {
         return new InstantCommand(lifter::closeGate);
+    }
+
+    public Command setColor(LED.Color color) {
+        return new InstantCommand(() -> light.setColor(color));
     }
 
     public Intake.IntakeState getIntakeState() {
