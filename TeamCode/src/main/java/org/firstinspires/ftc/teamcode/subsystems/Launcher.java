@@ -10,10 +10,18 @@ import org.firstinspires.ftc.teamcode.hardware.LogitechCamera;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 public class Launcher extends SubsystemBase {
-    private static final double DEFAULT_SHOOT_VELOCITY = 1120; // ~0.18 = flower, ~0.5 = hive
-    private static final double MIN_SHOOT_POWER = 0.0;
-    private static final double MAX_SHOOT_POWER = 1.0;
+    // Flywheel speeds are in encoder ticks per second (28 ticks per motor turn, so 1120 = 2400 RPM).
+    // TODO: Measure the flower and hive speeds. As raw power they were ~0.18 = flower, ~0.5 = hive.
+    private static final double DEFAULT_SHOOT_VELOCITY = 1120;
+    // Full power tops out near 2500, so this leaves some power spare to recover after a shot.
+    private static final double MAX_SHOOT_VELOCITY = 2300;
     private static final double SHOOT_VELOCITY_STEP = 10; // per Options + DPad Up/Down press
+
+    // Flywheel gains in motor power (0 to 1), the units FeedforwardTuner measures.
+    // The constructor converts them to the units SolversLib wants.
+    private static final double FLYWHEEL_KP = 0.001; // power per tick/s of error. TODO: Tune on the robot
+    private static final double FLYWHEEL_KS = 0.176040417; // power to overcome friction
+    private static final double FLYWHEEL_KV = 0.000328777; // power per tick/s of target speed
 
     private double shootVel = DEFAULT_SHOOT_VELOCITY;
     // Remember what we commanded: reading power back from the hardware can be
@@ -44,8 +52,12 @@ public class Launcher extends SubsystemBase {
         this.flywheel.setInverted(false);
         this.flywheel.setRunMode(Motor.RunMode.VelocityControl);
 
-        this.flywheel.setVeloCoefficients(0.00025, 0, 0);
-        this.flywheel.setFeedforwardCoefficients(0.176040417, 0.000328777);
+        // SolversLib divides the PID + feedforward total by the motor's max ticks/s to get
+        // power (see MotorEx.set), so gains measured in power must be multiplied by it here.
+        double maxVelocity = this.flywheel.ACHIEVABLE_MAX_TICKS_PER_SECOND;
+        this.flywheel.setVeloCoefficients(FLYWHEEL_KP * maxVelocity, 0, 0);
+        this.flywheel.setFeedforwardCoefficients(FLYWHEEL_KS * maxVelocity, FLYWHEEL_KV * maxVelocity);
+        this.flywheel.setBuffer(1.0); // the default of 0.9 would cut every target speed by 10%
 
         // -45 to 30 degrees (possible total 80-86)
         this.turret = new ServoEx(hardwareMap, turret, 0, 86); // TODO: Test and ensure range
@@ -58,8 +70,18 @@ public class Launcher extends SubsystemBase {
         //this.camera = new LogitechCamera(hardwareMap, camera);
     }
 
+    /**
+     * Runs the flywheel's velocity control. SolversLib only recalculates power when it is
+     * called, so this has to happen every loop. CommandScheduler.run() calls it for us.
+     */
+    @Override
+    public void periodic() {
+        if (running) flywheel.setVelocity(shootVel);
+    }
+
+    /** Starts the flywheel. {@link #periodic()} then holds it at the shooting speed. */
     public void startLauncher() {
-        this.flywheel.set(shootVel);
+        flywheel.setRunMode(Motor.RunMode.VelocityControl);
         running = true;
     }
 
@@ -72,25 +94,19 @@ public class Launcher extends SubsystemBase {
     }
 
     /**
-     * Changes the flywheel's shooting power by {@code delta}, clamped to [0, 1].
-     * If the flywheel is running, the new power is sent to the motor right away.
+     * Changes the flywheel's target speed by {@code delta} ticks/s, clamped to
+     * [0, MAX_SHOOT_VELOCITY]. If the flywheel is running, {@link #periodic()} picks it up.
      */
     private void adjustShootVel(double delta) {
-        // double newPower = Math.max(MIN_SHOOT_POWER, Math.min(MAX_SHOOT_POWER, shootPower + delta));
-        // Round to 4 decimals so repeated steps don't drift (e.g. 0.30000000000000004)
-        // shootVel = Math.round(newPower * 10000) / 10000.0;
-        if (running) {
-            flywheel.set(shootVel);
-        }
+        shootVel = Math.max(0, Math.min(MAX_SHOOT_VELOCITY, shootVel + delta));
     }
 
-    // public double getShootPower() {
-        // return shootPower;
-    // }
-
+    /** Cuts power and lets the flywheel coast down. */
     public void stopLauncher() {
-        this.flywheel.setVelocity(0);
         running = false;
+        // Not setVelocity(0): velocity control would drive the flywheel backward to brake it.
+        flywheel.setRunMode(Motor.RunMode.RawPower);
+        flywheel.set(0);
     }
 
     public boolean isRunning() {

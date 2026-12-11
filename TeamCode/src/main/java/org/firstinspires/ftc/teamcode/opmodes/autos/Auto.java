@@ -80,4 +80,11 @@ public class Auto extends OpMode {
         telemetry.addData("Follower Mode", follower.mode());
         telemetry.update();
     }
+
+    @Override
+    public void stop() {
+        // The scheduler is shared between OpModes. Without this, TeleOp would keep running
+        // Auto's commands and its launcher, which could spin the flywheel by itself.
+        CommandScheduler.getInstance().reset();
+    }
 }
