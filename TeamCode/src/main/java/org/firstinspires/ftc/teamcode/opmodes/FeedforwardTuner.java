@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ReadWriteFile;
@@ -15,7 +16,8 @@ import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 
 import java.io.File;
 
-@TeleOp(name="Flywheel Feedforward Tuner")
+@Disabled
+@TeleOp(name="Flywheel Feedforward Tuner", group="Testing")
 public class FeedforwardTuner extends OpMode {
     private GamepadEx gamepad;
     private MotorEx flywheel;
