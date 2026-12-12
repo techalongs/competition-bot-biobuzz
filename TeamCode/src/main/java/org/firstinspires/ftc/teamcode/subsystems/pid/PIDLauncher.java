@@ -47,8 +47,7 @@ public class PIDLauncher extends SubsystemBase {
 
     // The flywheel counts as at speed once it has stayed within AT_SPEED_TOLERANCE of the target
     // for AT_SPEED_TIME, so a wheel passing through the target on its way up doesn't count.
-    // TODO: Tune on the robot. If the feeder never starts, the wheel isn't settling this close:
-    // compare Launcher Velocity with Launcher Target, and widen this or fix the speed control.
+    // Shown as Launcher At Speed in telemetry, to tell the operator when to fire.
     public double AT_SPEED_TOLERANCE = 50; // ticks/s, about 4.5% of 1120
     public double AT_SPEED_TIME = 0.1; // seconds
 

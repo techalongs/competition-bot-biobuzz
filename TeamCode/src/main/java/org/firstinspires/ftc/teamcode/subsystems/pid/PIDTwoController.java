@@ -29,7 +29,7 @@ import java.util.function.BooleanSupplier;
 /**
  * A copy of {@link org.firstinspires.ftc.teamcode.opmodes.TwoController} that drives a
  * {@link PIDRobot}, so the flywheel is controlled by {@link PIDLauncher}. The button
- * bindings are the same, except that the feeder waits for the flywheel to reach speed.
+ * bindings are the same.
  * <p>
  * Telemetry also goes to Panels, often enough to graph the flywheel speed through a burst
  * of shots. The Driver Station only updates every 250 ms, too slowly to show the dips.
@@ -152,10 +152,11 @@ public class PIDTwoController extends OpMode {
                         optionsHeld
                 ));
 
-        // Feeder runs while Right Trigger is held. If the launcher is running, the feeder
-        // first waits for the flywheel to reach speed.
+        // Feeder runs while Right Trigger is held. It doesn't wait for the flywheel: the
+        // operator can fire at any time, using Launcher At Speed in telemetry as a guide.
         new Trigger(triggerPressed(driver2, GamepadKeys.Trigger.RIGHT_TRIGGER))
-                .whileActiveOnce(robot.feedWhenReady());
+                .whenActive(robot.startFeeder())
+                .whenInactive(robot.stopFeeder());
 
 
         // Launcher Start/Stop Button

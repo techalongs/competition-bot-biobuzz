@@ -23,8 +23,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 /**
  * A copy of {@link org.firstinspires.ftc.teamcode.Robot} that uses {@link PIDLauncher}
  * instead of Launcher, and shows the launcher's target speed, power and whether it is at speed
- * in telemetry. Its {@link #feedWhenReady()} waits for the flywheel before feeding.
- * Only {@link PIDTwoController} uses it.
+ * in telemetry. Only {@link PIDTwoController} uses it.
  */
 public class PIDRobot {
     private final Drivetrain drivetrain;
@@ -79,39 +78,6 @@ public class PIDRobot {
 
     public Command ejectFeeder() {
         return new InstantCommand(feeder::eject);
-    }
-
-    /**
-     * Runs the feeder until the command is cancelled. Bind it with {@code whileActiveOnce} so
-     * that happens when the trigger is let go.
-     * <p>
-     * If the launcher is running, the feeder waits until the flywheel is at speed, so the first
-     * pollen isn't shot while the wheel is still spinning up. Once the feeder has started it
-     * keeps running, even when a shot slows the flywheel, so a burst isn't held up between shots.
-     * If the launcher is off, the feeder starts straight away, as it did before.
-     */
-    public Command feedWhenReady() {
-        return new CommandBase() {
-            private boolean feeding;
-
-            @Override
-            public void initialize() {
-                feeding = false;
-            }
-
-            @Override
-            public void execute() {
-                if (!feeding && (!launcher.isRunning() || launcher.isAtSpeed())) {
-                    feeder.start();
-                    feeding = true;
-                }
-            }
-
-            @Override
-            public void end(boolean interrupted) {
-                feeder.stop();
-            }
-        };
     }
 
     public Command startTransfer() {
