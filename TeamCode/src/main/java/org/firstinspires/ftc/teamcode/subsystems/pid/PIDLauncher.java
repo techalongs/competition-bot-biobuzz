@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
-import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
@@ -21,7 +20,10 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
  * is capped at 1 tick of summed error and MotorEx gives no way to raise the cap. With P alone
  * the flywheel settles below the target whenever the feedforward is a little short. This
  * version runs the motor in raw power mode and works out the power itself, using SolversLib's
- * PIDFController and SimpleMotorFeedforward directly, so the I term can close that gap.
+ * PIDFController directly, so the I term can close that gap.
+ * <p>
+ * It is also a hybrid controller: when shots slow the flywheel well below the target, it gives
+ * full power until the wheel is close again, instead of the small push PI would give.
  */
 @Configurable
 public class PIDLauncher extends SubsystemBase {
@@ -44,6 +46,12 @@ public class PIDLauncher extends SubsystemBase {
     // The most power the I term may add or remove. The I term also builds up while the wheel
     // spins up, so a bigger limit means more overshoot when it first reaches speed.
     public final double MAX_I_POWER = 0.1;
+    // More than this many ticks/s below the target, the flywheel gets full power: the fastest
+    // way back after shots or while spinning up. Keep it above the speed reading's jitter at a
+    // steady speed (about 20 ticks/s on the graph), or full power will kick in by itself.
+    // During a long burst the wheel tends to sit near the target minus this, unless KP is high
+    // enough to hold it closer. TODO: Tune on the robot, with KP.
+    public static double FULL_POWER_ERROR = 40;
 
     // The flywheel counts as at speed once it has stayed within AT_SPEED_TOLERANCE of the target
     // for AT_SPEED_TIME, so a wheel passing through the target on its way up doesn't count.
@@ -59,8 +67,8 @@ public class PIDLauncher extends SubsystemBase {
     // starts as an assumption.
     private SwitcherPosition switcherPosition = SwitcherPosition.POLLEN;
     private final MotorEx flywheel;
+    // Its gains are set again every loop from the FLYWHEEL_ fields; see applyPidGains()
     private final PIDFController flywheelPid = new PIDFController(FLYWHEEL_KP, FLYWHEEL_KI, 0, 0);
-    private final SimpleMotorFeedforward flywheelFeedforward = new SimpleMotorFeedforward(FLYWHEEL_KS, FLYWHEEL_KV);
     // How long the flywheel has been within AT_SPEED_TOLERANCE; see periodic()
     private final ElapsedTime inToleranceTimer = new ElapsedTime();
     private boolean inTolerance = false;
@@ -86,11 +94,7 @@ public class PIDLauncher extends SubsystemBase {
         this.flywheel.setInverted(false);
         // RawPower: periodic() decides the power, not MotorEx's velocity mode
         this.flywheel.setRunMode(Motor.RunMode.RawPower);
-
-        // The controller limits the summed error (in ticks), not the I power, so convert.
-        // Its default limit of 1 is far too small to be useful here.
-        double integralLimit = MAX_I_POWER / FLYWHEEL_KI;
-        flywheelPid.integrationControl.setIntegrationBounds(-integralLimit, integralLimit);
+        applyPidGains();
 
         // -45 to 30 degrees (possible total 80-86)
         this.turret = new ServoEx(hardwareMap, turret, 0, 86); // TODO: Test and ensure range
@@ -106,11 +110,15 @@ public class PIDLauncher extends SubsystemBase {
     /**
      * Holds the flywheel at the shooting speed. It has to run every loop;
      * CommandScheduler.run() calls it for us.
+     * <p>
+     * More than FULL_POWER_ERROR below the target, the flywheel gets full power, and the I term
+     * is kept at zero so it can't build up and then push the wheel past the target. Otherwise:
      * <pre>
      * power = KS + KV * target                 (feedforward: the power we expect to need)
      *       + KP * error + KI * summed error   (PI: corrects whatever is left over)
      * </pre>
-     * where error = target speed - measured speed.
+     * where error = target speed - measured speed. The gains are read every loop, so changes
+     * made in Panels take effect straight away.
      * It also works out whether the flywheel is at speed, for {@link #isAtSpeed()}.
      */
     @Override
@@ -118,8 +126,16 @@ public class PIDLauncher extends SubsystemBase {
         if (!running) return;
 
         double velocity = flywheel.getVelocity();
-        double power = flywheelFeedforward.calculate(shootVel)
-                + flywheelPid.calculate(velocity, shootVel);
+        double error = shootVel - velocity;
+        double power;
+        if (error > FULL_POWER_ERROR) {
+            power = 1;
+            flywheelPid.reset();
+        } else {
+            applyPidGains();
+            double feedforward = shootVel > 0 ? FLYWHEEL_KS + FLYWHEEL_KV * shootVel : 0;
+            power = feedforward + flywheelPid.calculate(velocity, shootVel);
+        }
         // Never below 0: negative power would drive the flywheel backward to slow it down.
         flywheel.set(Math.max(0, Math.min(1, power)));
 
@@ -127,6 +143,17 @@ public class PIDLauncher extends SubsystemBase {
         if (nowInTolerance && !inTolerance) inToleranceTimer.reset();
         inTolerance = nowInTolerance;
         atSpeed = inTolerance && inToleranceTimer.seconds() >= AT_SPEED_TIME;
+    }
+
+    /** Copies the FLYWHEEL_ gains into the PI controller, so changes made in Panels are used. */
+    private void applyPidGains() {
+        flywheelPid.setPIDF(FLYWHEEL_KP, FLYWHEEL_KI, 0, 0);
+        // The controller limits the summed error (in ticks), not the I power, so convert.
+        // Its default limit of 1 is far too small to be useful here.
+        if (FLYWHEEL_KI > 0) {
+            double integralLimit = MAX_I_POWER / FLYWHEEL_KI;
+            flywheelPid.integrationControl.setIntegrationBounds(-integralLimit, integralLimit);
+        }
     }
 
     /**
