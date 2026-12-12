@@ -1,8 +1,12 @@
 package org.firstinspires.ftc.teamcode.subsystems.pid;
 
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
@@ -11,6 +15,7 @@ import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.opmodes.TransferData;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Feeder;
@@ -24,10 +29,24 @@ import java.util.function.BooleanSupplier;
 /**
  * A copy of {@link org.firstinspires.ftc.teamcode.opmodes.TwoController} that drives a
  * {@link PIDRobot}, so the flywheel is controlled by {@link PIDLauncher}. The button
- * bindings are the same.
+ * bindings are the same, except that the feeder waits for the flywheel to reach speed.
+ * <p>
+ * Telemetry also goes to Panels, often enough to graph the flywheel speed through a burst
+ * of shots. The Driver Station only updates every 250 ms, too slowly to show the dips.
  */
 @TeleOp(name = "Two Controller TeleOp (PID)")
 public class PIDTwoController extends OpMode {
+    // How often Panels is sent telemetry, in ms. Panels' default of 75 ms gives only about 3
+    // points between shots 250 ms apart. Faster than the loop makes no difference.
+    private static final long PANELS_UPDATE_INTERVAL_MS = 20;
+
+    // Driver Station and Panels together. Use this, not the OpMode's own telemetry.
+    private Telemetry allTelemetry;
+    private TelemetryManager panels;
+    // Panels' update interval when this OpMode started, put back in stop() so other OpModes
+    // aren't affected. The setting lasts until the Robot Controller app restarts.
+    private long previousPanelsUpdateInterval;
+    private final ElapsedTime loopTimer = new ElapsedTime();
     private List<LynxModule> hubs;
     private PIDRobot robot;
     private GamepadEx driver1;
@@ -47,7 +66,12 @@ public class PIDTwoController extends OpMode {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        robot = new PIDRobot(hardwareMap, telemetry);
+        panels = PanelsTelemetry.INSTANCE.getTelemetry();
+        previousPanelsUpdateInterval = panels.getUpdateInterval();
+        panels.setUpdateInterval(PANELS_UPDATE_INTERVAL_MS);
+        allTelemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
+
+        robot = new PIDRobot(hardwareMap, allTelemetry);
         driver1 = new GamepadEx(gamepad1);
         driver2 = new GamepadEx(gamepad2);
 
@@ -128,10 +152,10 @@ public class PIDTwoController extends OpMode {
                         optionsHeld
                 ));
 
-        // Feeder runs while Right Trigger is held
+        // Feeder runs while Right Trigger is held. If the launcher is running, the feeder
+        // first waits for the flywheel to reach speed.
         new Trigger(triggerPressed(driver2, GamepadKeys.Trigger.RIGHT_TRIGGER))
-                .whenActive(robot.startFeeder())
-                .whenInactive(robot.stopFeeder());
+                .whileActiveOnce(robot.feedWhenReady());
 
 
         // Launcher Start/Stop Button
@@ -177,9 +201,15 @@ public class PIDTwoController extends OpMode {
                 ));
 
         // Telemetry
-        telemetry.addData("Status", "Initialized");
-        telemetry.addData("Drive Mode", driveState);
-        telemetry.update();
+        allTelemetry.addData("Status", "Initialized");
+        allTelemetry.addData("Drive Mode", driveState);
+        allTelemetry.update();
+    }
+
+    @Override
+    public void start() {
+        // So the first Loop Time doesn't include the time spent waiting in init
+        loopTimer.reset();
     }
 
     // Analog trigger thresholds: counts as pressed above PRESS, and only counts as
@@ -215,17 +245,21 @@ public class PIDTwoController extends OpMode {
 
         robot.drive(driveState, driver1, driveLimiter);
 
-        telemetry.addData("Alliance", TransferData.ALLIANCE);
-        telemetry.addData("Drive Mode", driveState);
-        telemetry.addData("Drive Limiter", driveLimiter);
+        // Time since the last loop started, which is how often the flywheel control runs
+        allTelemetry.addData("Loop Time (ms)", loopTimer.milliseconds());
+        loopTimer.reset();
+        allTelemetry.addData("Alliance", TransferData.ALLIANCE);
+        allTelemetry.addData("Drive Mode", driveState);
+        allTelemetry.addData("Drive Limiter", driveLimiter);
         robot.getTelemetry();
-        telemetry.update();
+        allTelemetry.update();
     }
 
     @Override
     public void stop() {
         // Reset Command Scheduler
         CommandScheduler.getInstance().reset();
+        if (panels != null) panels.setUpdateInterval(previousPanelsUpdateInterval);
     }
 
 }

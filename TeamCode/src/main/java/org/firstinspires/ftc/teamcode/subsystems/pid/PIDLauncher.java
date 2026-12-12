@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems.pid;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward;
@@ -42,6 +43,13 @@ public class PIDLauncher extends SubsystemBase {
     // spins up, so a bigger limit means more overshoot when it first reaches speed.
     private static final double MAX_I_POWER = 0.1;
 
+    // The flywheel counts as at speed once it has stayed within AT_SPEED_TOLERANCE of the target
+    // for AT_SPEED_TIME, so a wheel passing through the target on its way up doesn't count.
+    // TODO: Tune on the robot. If the feeder never starts, the wheel isn't settling this close:
+    // compare Launcher Velocity with Launcher Target, and widen this or fix the speed control.
+    private static final double AT_SPEED_TOLERANCE = 50; // ticks/s, about 4.5% of 1120
+    private static final double AT_SPEED_TIME = 0.1; // seconds
+
     private double shootVel = DEFAULT_SHOOT_VELOCITY;
     // Remember what we commanded: reading power back from the hardware can be
     // slightly off (hub rounding), so exact comparisons on it are unreliable.
@@ -52,6 +60,10 @@ public class PIDLauncher extends SubsystemBase {
     private final MotorEx flywheel;
     private final PIDFController flywheelPid = new PIDFController(FLYWHEEL_KP, FLYWHEEL_KI, 0, 0);
     private final SimpleMotorFeedforward flywheelFeedforward = new SimpleMotorFeedforward(FLYWHEEL_KS, FLYWHEEL_KV);
+    // How long the flywheel has been within AT_SPEED_TOLERANCE; see periodic()
+    private final ElapsedTime inToleranceTimer = new ElapsedTime();
+    private boolean inTolerance = false;
+    private boolean atSpeed = false;
     private final ServoEx turret;
     private final ServoEx switcher;
 //    private final LogitechCamera camera;
@@ -98,15 +110,30 @@ public class PIDLauncher extends SubsystemBase {
      *       + KP * error + KI * summed error   (PI: corrects whatever is left over)
      * </pre>
      * where error = target speed - measured speed.
+     * It also works out whether the flywheel is at speed, for {@link #isAtSpeed()}.
      */
     @Override
     public void periodic() {
         if (!running) return;
 
+        double velocity = flywheel.getVelocity();
         double power = flywheelFeedforward.calculate(shootVel)
-                + flywheelPid.calculate(flywheel.getVelocity(), shootVel);
+                + flywheelPid.calculate(velocity, shootVel);
         // Never below 0: negative power would drive the flywheel backward to slow it down.
         flywheel.set(Math.max(0, Math.min(1, power)));
+
+        boolean nowInTolerance = Math.abs(shootVel - velocity) <= AT_SPEED_TOLERANCE;
+        if (nowInTolerance && !inTolerance) inToleranceTimer.reset();
+        inTolerance = nowInTolerance;
+        atSpeed = inTolerance && inToleranceTimer.seconds() >= AT_SPEED_TIME;
+    }
+
+    /**
+     * Whether the flywheel is running and has settled at the target speed. A shot slows the
+     * flywheel, so this goes false again after each one until the wheel recovers.
+     */
+    public boolean isAtSpeed() {
+        return atSpeed;
     }
 
     /** Starts the flywheel. {@link #periodic()} then holds it at the shooting speed. */
@@ -136,6 +163,8 @@ public class PIDLauncher extends SubsystemBase {
     /** Cuts power and lets the flywheel coast down. */
     public void stopLauncher() {
         running = false;
+        inTolerance = false;
+        atSpeed = false;
         flywheel.set(0);
     }
 
