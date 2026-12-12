@@ -9,15 +9,24 @@ import com.seattlesolvers.solverslib.command.LambdaCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.hardware.LED;
 import org.firstinspires.ftc.teamcode.hardware.NewIMU;
-import org.firstinspires.ftc.teamcode.subsystems.*;
+import org.firstinspires.ftc.teamcode.opmodes.TwoController;
+import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.subsystems.Feeder;
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.Launcher;
+import org.firstinspires.ftc.teamcode.subsystems.Lifter;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 import java.util.Arrays;
 import java.util.Collections;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
+/**
+ * A copy of {@link org.firstinspires.ftc.teamcode.Robot} that uses {@link Launcher}
+ * instead of Launcher, and shows the launcher's target speed, power and whether it is at speed
+ * in telemetry. Only {@link TwoController} uses it.
+ */
 public class Robot {
     private final Drivetrain drivetrain;
     private final Intake intake;
@@ -27,7 +36,6 @@ public class Robot {
     private final Lifter lifter;
     private final Telemetry telemetry;
     private final NewIMU imu;
-    private final LED light;
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry) {
         imu = new NewIMU(hardwareMap, "imu");
@@ -40,8 +48,6 @@ public class Robot {
         // launcher.setDefaultCommand(autoaim()); TODO: Fix
 
         lifter = new Lifter(hardwareMap, "lifterLifter", "lifterKicker", "lifterGate", "lifterUp", "lifterDown");
-
-        light = new LED(hardwareMap, "light");
 
         this.telemetry = telemetry;
     }
@@ -206,10 +212,6 @@ public class Robot {
         return new InstantCommand(lifter::closeGate);
     }
 
-    public Command setColor(LED.Color color) {
-        return new InstantCommand(() -> light.setColor(color));
-    }
-
     public Intake.IntakeState getIntakeState() {
         return intake.getIntakeState();
     }
@@ -239,10 +241,10 @@ public class Robot {
 
     public void getTelemetry() {
         telemetry.addLine("--------------------");
-        // telemetry.addData("Launcher Power", launcher.getPower());
+        telemetry.addData("Launcher Target", launcher.getTargetVelocity());
         telemetry.addData("Launcher Velocity", launcher.getVelocity());
-        telemetry.addData("Launcher Target Velocity", launcher.getTargetVelocity());
-        // telemetry.addData("Launcher Set Speed", launcher.getShootPower());
+        telemetry.addData("Launcher Power", launcher.getPower());
+        telemetry.addData("Launcher At Speed", launcher.isAtSpeed());
         telemetry.addData("Switcher Position", launcher.getSwitcherPosition());
         telemetry.addData("Turret Angle", launcher.getAngle());
         telemetry.addData("Detection Angle", launcher.getClusterAngle());
