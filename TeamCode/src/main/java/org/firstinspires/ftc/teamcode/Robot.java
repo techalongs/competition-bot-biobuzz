@@ -106,6 +106,10 @@ public class Robot {
         return new InstantCommand(launcher::increaseShootVel);
     }
 
+    public Command setLauncherVelocity(Launcher.LauncherVelocity velocity) {
+        return new InstantCommand(() -> launcher.setVelocity(velocity));
+    }
+
     public Command decreaseLauncherSpeed() {
         return new InstantCommand(launcher::decreaseShootVel);
     }

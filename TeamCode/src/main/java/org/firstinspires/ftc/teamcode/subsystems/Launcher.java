@@ -27,8 +27,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 @Configurable
 public class Launcher extends SubsystemBase {
     // Flywheel speeds are in encoder ticks per second (28 ticks per motor turn, so 1120 = 2400 RPM).
-    // TODO: Measure the flower and hive speeds. As raw power they were ~0.18 = flower, ~0.5 = hive.
-    public static double DEFAULT_SHOOT_VELOCITY = 1120;
+    public static double DEFAULT_SHOOT_VELOCITY = LauncherVelocity.POLLEN_HIVE.vel;
     // Full power tops out near 2500, so this leaves some power spare to recover after a shot.
     public static double MAX_SHOOT_VELOCITY = 2300;
     public static double SHOOT_VELOCITY_STEP = 10; // per Options + DPad Up/Down press
@@ -75,6 +74,19 @@ public class Launcher extends SubsystemBase {
     private final ServoEx turret;
     private final ServoEx switcher;
 //    private final LogitechCamera camera;
+
+    public enum LauncherVelocity {
+        POLLEN_HIVE(1120),
+        NECTAR_HIVE(1500),
+        POLLEN_FLOWER(500),
+        NECTAR_FLOWER(700);
+
+        final double vel;
+
+        LauncherVelocity(double vel) {
+            this.vel = vel;
+        }
+    }
 
     public enum SwitcherPosition {
         POLLEN(0.25),
@@ -193,6 +205,10 @@ public class Launcher extends SubsystemBase {
         inTolerance = false;
         atSpeed = false;
         flywheel.set(0);
+    }
+
+    public void setVelocity(LauncherVelocity velocity) {
+        shootVel = velocity.vel;
     }
 
     public boolean isRunning() {

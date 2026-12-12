@@ -111,14 +111,6 @@ public class TwoController extends OpMode {
                         () -> (robot.getIntakeState() == Intake.IntakeState.REVERSE)
                 ));
 
-        // Transfer Eject Start/Stop Button
-        driver2.getGamepadButton(GamepadKeys.Button.CIRCLE)
-                .whenPressed(new ConditionalCommand(
-                        robot.stopTransfer(),
-                        robot.ejectTransfer(),
-                        () -> (robot.getTransferState() == Transfer.TransferState.REVERSE)
-                ));
-
         // Feeder Eject Start/Stop Button
         driver2.getGamepadButton(GamepadKeys.Button.TRIANGLE)
                 .whenPressed(new ConditionalCommand(
@@ -173,7 +165,7 @@ public class TwoController extends OpMode {
                         new DeferredCommand(robot::lowerLifter, null),
                         () -> (robot.isLifterDown())
                 ));
-        
+
         driver1.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
                 .whenPressed(new ConditionalCommand(
                         robot.closeGate(),
@@ -209,6 +201,22 @@ public class TwoController extends OpMode {
                                 robot.stopTransfer(),
                                 robot.startTransfer(),
                                 () -> (robot.getTransferState() == Transfer.TransferState.ON)
+                        ),
+                        LBHeld
+                ));
+
+        // Change Between Velocities (with Left Bumper Held) / Transfer Eject Start/Stop Button
+        driver2.getGamepadButton(GamepadKeys.Button.CIRCLE)
+                .whenPressed(new ConditionalCommand(
+                        new ConditionalCommand(
+                                robot.setLauncherVelocity(Launcher.LauncherVelocity.NECTAR_FLOWER),
+                                robot.setLauncherVelocity(Launcher.LauncherVelocity.NECTAR_HIVE),
+                                () -> (true)
+                        ),
+                        new ConditionalCommand(
+                                robot.stopTransfer(),
+                                robot.ejectTransfer(),
+                                () -> (robot.getTransferState() == Transfer.TransferState.REVERSE)
                         ),
                         LBHeld
                 ));
