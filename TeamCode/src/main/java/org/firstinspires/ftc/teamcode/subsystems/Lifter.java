@@ -54,11 +54,11 @@ public class Lifter extends SubsystemBase {
     }
 
     public void lowerStarter() {
-        this.kicker.set(0.5);
+        this.kicker.set(0);
     }
 
     public void raiseStarter() {
-        this.kicker.set(0);
+        this.kicker.set(0.4);
     }
 
     private void setGate(GatePosition position) {
@@ -80,6 +80,10 @@ public class Lifter extends SubsystemBase {
 
     public GatePosition getGatePosition() {
         return gatePosition;
+    }
+
+    public double getKickerPosition() {
+        return kicker.getRawPosition();
     }
 
     public double getLifterPower() {

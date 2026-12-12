@@ -188,6 +188,10 @@ public class Robot {
         return new InstantCommand(() -> launcher.setPosition(position));
     }
 
+    public Command lowerStarter() {
+        return new InstantCommand(lifter::lowerStarter);
+    }
+
     public Command raiseLifter() {
         return new LambdaCommand()
                 .setExecute(() -> {
@@ -258,6 +262,7 @@ public class Robot {
         telemetry.addData("Feeder Power", feeder.getPower());
         telemetry.addLine("--------------------");
         telemetry.addData("Lifter Power", lifter.getLifterPower());
+        telemetry.addData("Kicker Position", lifter.getKickerPosition());
         telemetry.addData("Lifter Limit Switches", Arrays.toString(lifter.getLimitSwitches()));
         telemetry.addData("Gate Position", lifter.getGatePosition());
     }

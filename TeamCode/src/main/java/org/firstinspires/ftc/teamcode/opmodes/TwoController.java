@@ -216,7 +216,9 @@ public class TwoController extends OpMode {
         // Initialize turret + stinger
         CommandScheduler.getInstance().schedule(robot.resetTurret());
         CommandScheduler.getInstance().schedule(robot.setSwitcher(Launcher.SwitcherPosition.POLLEN));
+
         CommandScheduler.getInstance().schedule(robot.downGate());
+        CommandScheduler.getInstance().schedule(robot.lowerStarter());
     }
 
     // Analog trigger thresholds: counts as pressed above PRESS, and only counts as
