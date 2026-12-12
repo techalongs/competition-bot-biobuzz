@@ -28,7 +28,7 @@ public class CornerBasicAuto extends OpMode {
         // The scheduler is a singleton: clear commands left over from a previous OpMode.
         CommandScheduler.getInstance().reset();
 
-        follower = Constants.create(hardwareMap);
+       // follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
 
         telemetry.addData("Status", "Initialized");

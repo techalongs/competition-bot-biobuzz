@@ -23,7 +23,7 @@ public class Auto extends OpMode {
     public void init() {
         robot = new Robot(hardwareMap, telemetry);
         gamepad = new GamepadEx(gamepad1);
-        follower = Constants.create(hardwareMap);
+       // follower = Constants.create(hardwareMap);
         autoType = new String[] {"High", "Blue"};
 
         gamepad.getGamepadButton(GamepadKeys.Button.TRIANGLE)

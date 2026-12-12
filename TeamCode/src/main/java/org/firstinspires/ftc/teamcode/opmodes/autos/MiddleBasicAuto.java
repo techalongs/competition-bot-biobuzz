@@ -23,7 +23,7 @@ public class MiddleBasicAuto extends OpMode {
 
 
     public void init() {
-        follower = Constants.create(hardwareMap);
+       // follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
 
         new FollowPathCommand(follower, parkPath(), true, 1.0).setGlobalMaxPower(1.0);
