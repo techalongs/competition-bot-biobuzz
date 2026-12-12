@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems.pid;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
@@ -22,35 +23,36 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
  * version runs the motor in raw power mode and works out the power itself, using SolversLib's
  * PIDFController and SimpleMotorFeedforward directly, so the I term can close that gap.
  */
+@Configurable
 public class PIDLauncher extends SubsystemBase {
     // Flywheel speeds are in encoder ticks per second (28 ticks per motor turn, so 1120 = 2400 RPM).
     // TODO: Measure the flower and hive speeds. As raw power they were ~0.18 = flower, ~0.5 = hive.
-    private static final double DEFAULT_SHOOT_VELOCITY = 1120;
+    public static double DEFAULT_SHOOT_VELOCITY = 1120;
     // Full power tops out near 2500, so this leaves some power spare to recover after a shot.
-    private static final double MAX_SHOOT_VELOCITY = 2300;
-    private static final double SHOOT_VELOCITY_STEP = 10; // per Options + DPad Up/Down press
+    public static double MAX_SHOOT_VELOCITY = 2300;
+    public static double SHOOT_VELOCITY_STEP = 10; // per Options + DPad Up/Down press
 
     // Flywheel gains in motor power (0 to 1), the units FeedforwardTuner measures. They are
     // used as they are: no conversion is needed because the motor runs in raw power mode.
-    private static final double FLYWHEEL_KS = 0.176040417; // power to overcome friction
-    private static final double FLYWHEEL_KV = 0.000328777; // power per tick/s of target speed
-    private static final double FLYWHEEL_KP = 0.001; // power per tick/s of error. TODO: Tune on the robot
+    public static double FLYWHEEL_KS = 0.176040417; // power to overcome friction
+    public static double FLYWHEEL_KV = 0.000328777; // power per tick/s of target speed
+    public static double FLYWHEEL_KP = 0.001; // power per tick/s of error. TODO: Tune on the robot
     // Power per tick/s of error, for each second the error lasts. This closes the gap that P
     // leaves. TODO: Tune on the robot. Speed creeps up too slowly: double it. Speed hunts
     // around the target: halve it.
-    private static final double FLYWHEEL_KI = 0.001;
+    public static double FLYWHEEL_KI = 0.001;
     // The most power the I term may add or remove. The I term also builds up while the wheel
     // spins up, so a bigger limit means more overshoot when it first reaches speed.
-    private static final double MAX_I_POWER = 0.1;
+    public final double MAX_I_POWER = 0.1;
 
     // The flywheel counts as at speed once it has stayed within AT_SPEED_TOLERANCE of the target
     // for AT_SPEED_TIME, so a wheel passing through the target on its way up doesn't count.
     // TODO: Tune on the robot. If the feeder never starts, the wheel isn't settling this close:
     // compare Launcher Velocity with Launcher Target, and widen this or fix the speed control.
-    private static final double AT_SPEED_TOLERANCE = 50; // ticks/s, about 4.5% of 1120
-    private static final double AT_SPEED_TIME = 0.1; // seconds
+    public double AT_SPEED_TOLERANCE = 50; // ticks/s, about 4.5% of 1120
+    public double AT_SPEED_TIME = 0.1; // seconds
 
-    private double shootVel = DEFAULT_SHOOT_VELOCITY;
+    public double shootVel = DEFAULT_SHOOT_VELOCITY;
     // Remember what we commanded: reading power back from the hardware can be
     // slightly off (hub rounding), so exact comparisons on it are unreliable.
     private boolean running = false;
