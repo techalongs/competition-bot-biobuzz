@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.autos;
 
 import com.pedropathing.api.Paths;
+import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.paths.Path;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
@@ -8,6 +9,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.opmodes.TransferData;
 
 public class AutoCommand extends SequentialCommandGroup {
     public final int DELAY = 0;
@@ -27,7 +29,12 @@ public class AutoCommand extends SequentialCommandGroup {
         );
     }
 
-    private Path linearLine(Poses pose1, Poses pose2) {
-        return Paths.line(pose1.pose, pose2.pose).linear(pose1.pose, pose2.pose);
+    private Path linearLine(double[] pose1, double[] pose2) {
+        PoseFactory factory;
+        if (TransferData.ALLIANCE.equals("Red"))  factory = Poses.RED_FACTORY;
+        else factory = Poses.BLUE_FACTORY;
+
+        return Paths.line(Poses.getPose(factory, pose1), Poses.getPose(factory, pose2))
+                .linear(Poses.getPose(factory, pose1), Poses.getPose(factory, pose2));
     }
 }

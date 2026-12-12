@@ -63,7 +63,9 @@ public class Auto extends OpMode {
     public void start() {
         TransferData.ALLIANCE = autoType[1];
 
-        follower.setPose(Poses.START.pose);
+        if (TransferData.ALLIANCE.equals("Blue")) follower.setPose(Poses.getPose(Poses.BLUE_FACTORY, Poses.START));
+        else follower.setPose(Poses.getPose(Poses.RED_FACTORY, Poses.START));
+
         follower.update();
 
         CommandScheduler.getInstance().schedule(new AutoCommand(robot, follower));
