@@ -167,6 +167,20 @@ public class TwoController extends OpMode {
 
         BooleanSupplier LBHeld = () -> driver2.getButton(GamepadKeys.Button.LEFT_BUMPER);
 
+        driver1.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+                .whenPressed(new ConditionalCommand(
+                        new DeferredCommand(robot::raiseLifter, null),
+                        new DeferredCommand(robot::lowerLifter, null),
+                        () -> (robot.isLifterDown())
+                ));
+        
+        driver1.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
+                .whenPressed(new ConditionalCommand(
+                        robot.closeGate(),
+                        robot.openGate(),
+                        () -> (robot.getGatePosition() == Lifter.GatePosition.OPEN)
+                ));
+
         // Switcher Position Toggle (with Left Bumper Held) / Lifter Raise/Lower Button
         driver2.getGamepadButton(GamepadKeys.Button.SQUARE)
                 .whenPressed(new ConditionalCommand(
