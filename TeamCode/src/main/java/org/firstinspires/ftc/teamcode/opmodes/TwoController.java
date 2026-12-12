@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
+import com.seattlesolvers.solverslib.command.DeferredCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
@@ -80,10 +81,6 @@ public class TwoController extends OpMode {
         fastLimit = 1.0;
         slowLimit = 0.6;
         driveLimiter = fastLimit;
-
-        // Initialize turret
-        CommandScheduler.getInstance().schedule(robot.resetTurret());
-        CommandScheduler.getInstance().schedule(robot.setSwitcher(Launcher.SwitcherPosition.POLLEN));
 
         // Drive State Button
         driver1.getGamepadButton(GamepadKeys.Button.TOUCHPAD)
@@ -179,8 +176,8 @@ public class TwoController extends OpMode {
                                 () -> (robot.getSwitcherPosition() == Launcher.SwitcherPosition.NECTAR)
                         ),
                         new ConditionalCommand(
-                                robot.raiseLifter(),
-                                robot.lowerLifter(),
+                                new DeferredCommand(robot::raiseLifter, null),
+                                new DeferredCommand(robot::lowerLifter, null),
                                 () -> (robot.isLifterDown())
                         ),
                         LBHeld
@@ -202,6 +199,9 @@ public class TwoController extends OpMode {
                         LBHeld
                 ));
 
+        new Trigger()
+                .whenActive(new InstantCommand(() -> gamepad2.rumble(1000)));
+
         // Telemetry
         allTelemetry.addData("Status", "Initialized");
         allTelemetry.addData("Drive Mode", driveState);
@@ -212,6 +212,11 @@ public class TwoController extends OpMode {
     public void start() {
         // So the first Loop Time doesn't include the time spent waiting in init
         loopTimer.reset();
+
+        // Initialize turret + stinger
+        CommandScheduler.getInstance().schedule(robot.resetTurret());
+        CommandScheduler.getInstance().schedule(robot.setSwitcher(Launcher.SwitcherPosition.POLLEN));
+        CommandScheduler.getInstance().schedule(robot.downGate());
     }
 
     // Analog trigger thresholds: counts as pressed above PRESS, and only counts as

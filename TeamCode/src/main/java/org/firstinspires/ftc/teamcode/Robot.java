@@ -212,6 +212,10 @@ public class Robot {
         return new InstantCommand(lifter::closeGate);
     }
 
+    public Command downGate() {
+        return new InstantCommand(lifter::downGate);
+    }
+
     public Intake.IntakeState getIntakeState() {
         return intake.getIntakeState();
     }

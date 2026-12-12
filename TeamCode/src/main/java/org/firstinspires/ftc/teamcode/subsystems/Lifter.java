@@ -21,8 +21,9 @@ public class Lifter extends SubsystemBase {
     private final LimitSwitch bottom;
 
     public enum GatePosition {
-        OPEN(0.4),
-        CLOSE(0);
+        OPEN(0.9),
+        CLOSE(0.5),
+        DOWN(0.1);
 
         final double pos;
         GatePosition(double pos) {
@@ -71,6 +72,10 @@ public class Lifter extends SubsystemBase {
 
     public void closeGate() {
         setGate(GatePosition.CLOSE);
+    }
+
+    public void downGate() {
+        setGate(GatePosition.DOWN);
     }
 
     public GatePosition getGatePosition() {
