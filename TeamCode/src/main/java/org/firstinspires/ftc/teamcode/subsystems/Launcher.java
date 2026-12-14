@@ -81,7 +81,7 @@ public class Launcher extends SubsystemBase {
         POLLEN_FLOWER(500),
         NECTAR_FLOWER(700);
 
-        final double vel;
+        public final double vel;
 
         LauncherVelocity(double vel) {
             this.vel = vel;

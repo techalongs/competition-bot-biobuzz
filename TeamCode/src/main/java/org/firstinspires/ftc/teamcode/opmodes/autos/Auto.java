@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
@@ -24,7 +25,7 @@ public class Auto extends OpMode {
         robot = new Robot(hardwareMap, telemetry);
         gamepad = new GamepadEx(gamepad1);
         follower = Constants.create(hardwareMap);
-        autoType = new String[] {"High", "Blue"};
+        autoType = new String[] {"High", "Red"};
 
         gamepad.getGamepadButton(GamepadKeys.Button.TRIANGLE)
                 .whenPressed(new InstantCommand(() -> autoType[0] = "High"));
@@ -79,6 +80,7 @@ public class Auto extends OpMode {
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("Velocity", robot.getLauncherVelocity());
         telemetry.addData("Follower Mode", follower.mode());
         telemetry.update();
     }

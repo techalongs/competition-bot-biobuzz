@@ -239,6 +239,10 @@ public class Robot {
         return launcher.isRunning();
     }
 
+    public double getLauncherVelocity() {
+        return launcher.getVelocity();
+    }
+
     public Launcher.SwitcherPosition getSwitcherPosition() {
         return launcher.getSwitcherPosition();
     }
