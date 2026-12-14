@@ -10,6 +10,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.hardware.NewIMU;
+import org.firstinspires.ftc.teamcode.opmodes.TwoController;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -21,6 +22,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
+/**
+ * A copy of {@link org.firstinspires.ftc.teamcode.Robot} that uses {@link Launcher}
+ * instead of Launcher, and shows the launcher's target speed, power and whether it is at speed
+ * in telemetry. Only {@link TwoController} uses it.
+ */
 public class Robot {
     private final Drivetrain drivetrain;
     private final Intake intake;
@@ -97,11 +103,15 @@ public class Robot {
     }
 
     public Command increaseLauncherSpeed() {
-        return new InstantCommand(launcher::increaseShootPower);
+        return new InstantCommand(launcher::increaseShootVel);
+    }
+
+    public Command setLauncherVelocity(Launcher.LauncherVelocity velocity) {
+        return new InstantCommand(() -> launcher.setVelocity(velocity));
     }
 
     public Command decreaseLauncherSpeed() {
-        return new InstantCommand(launcher::decreaseShootPower);
+        return new InstantCommand(launcher::decreaseShootVel);
     }
 
     /**
@@ -182,6 +192,10 @@ public class Robot {
         return new InstantCommand(() -> launcher.setPosition(position));
     }
 
+    public Command lowerStarter() {
+        return new InstantCommand(lifter::lowerStarter);
+    }
+
     public Command raiseLifter() {
         return new LambdaCommand()
                 .setExecute(() -> {
@@ -206,6 +220,10 @@ public class Robot {
         return new InstantCommand(lifter::closeGate);
     }
 
+    public Command downGate() {
+        return new InstantCommand(lifter::downGate);
+    }
+
     public Intake.IntakeState getIntakeState() {
         return intake.getIntakeState();
     }
@@ -219,6 +237,10 @@ public class Robot {
 
     public boolean isLauncherActive() {
         return launcher.isRunning();
+    }
+
+    public double getLauncherVelocity() {
+        return launcher.getVelocity();
     }
 
     public Launcher.SwitcherPosition getSwitcherPosition() {
@@ -235,8 +257,10 @@ public class Robot {
 
     public void getTelemetry() {
         telemetry.addLine("--------------------");
+        telemetry.addData("Launcher Target", launcher.getTargetVelocity());
+        telemetry.addData("Launcher Velocity", launcher.getVelocity());
         telemetry.addData("Launcher Power", launcher.getPower());
-        telemetry.addData("Launcher Set Speed", launcher.getShootPower());
+        telemetry.addData("Launcher At Speed", launcher.isAtSpeed());
         telemetry.addData("Switcher Position", launcher.getSwitcherPosition());
         telemetry.addData("Turret Angle", launcher.getAngle());
         telemetry.addData("Detection Angle", launcher.getClusterAngle());
@@ -246,6 +270,7 @@ public class Robot {
         telemetry.addData("Feeder Power", feeder.getPower());
         telemetry.addLine("--------------------");
         telemetry.addData("Lifter Power", lifter.getLifterPower());
+        telemetry.addData("Kicker Position", lifter.getKickerPosition());
         telemetry.addData("Lifter Limit Switches", Arrays.toString(lifter.getLimitSwitches()));
         telemetry.addData("Gate Position", lifter.getGatePosition());
     }

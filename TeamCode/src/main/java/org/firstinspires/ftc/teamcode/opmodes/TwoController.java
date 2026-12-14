@@ -1,15 +1,22 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
+import com.seattlesolvers.solverslib.command.DeferredCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Feeder;
@@ -21,14 +28,35 @@ import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
-@TeleOp(name = "Two Controller TeleOp")
+/**
+ * A copy of {@link org.firstinspires.ftc.teamcode.opmodes.TwoController} that drives a
+ * {@link Robot}, so the flywheel is controlled by {@link Launcher}. The button
+ * bindings are the same.
+ * <p>
+ * Telemetry also goes to Panels, often enough to graph the flywheel speed through a burst
+ * of shots. The Driver Station only updates every 250 ms, too slowly to show the dips.
+ */
+@TeleOp(name = "Two Controller TeleOp (PID)")
 public class TwoController extends OpMode {
+    // How often Panels is sent telemetry, in ms. Panels' default of 75 ms gives only about 3
+    // points between shots 250 ms apart. Faster than the loop makes no difference.
+    private static final long PANELS_UPDATE_INTERVAL_MS = 20;
+
+    // Driver Station and Panels together. Use this, not the OpMode's own telemetry.
+    private Telemetry allTelemetry;
+    private TelemetryManager panels;
+    // Panels' update interval when this OpMode started, put back in stop() so other OpModes
+    // aren't affected. The setting lasts until the Robot Controller app restarts.
+    private long previousPanelsUpdateInterval;
+    private final ElapsedTime loopTimer = new ElapsedTime();
     private List<LynxModule> hubs;
     private Robot robot;
     private GamepadEx driver1;
     private GamepadEx driver2;
     private Drivetrain.DriveState driveState;
-    private double limiter;
+    private double driveLimiter;
+    private double fastLimit;
+    private double slowLimit;
 
     @Override
     public void init() {
@@ -40,16 +68,19 @@ public class TwoController extends OpMode {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        robot = new Robot(hardwareMap, telemetry);
+        panels = PanelsTelemetry.INSTANCE.getTelemetry();
+        previousPanelsUpdateInterval = panels.getUpdateInterval();
+        panels.setUpdateInterval(PANELS_UPDATE_INTERVAL_MS);
+        allTelemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
+
+        robot = new Robot(hardwareMap, allTelemetry);
         driver1 = new GamepadEx(gamepad1);
         driver2 = new GamepadEx(gamepad2);
 
         driveState = Drivetrain.DriveState.ROBOT_CENTRIC;
-        limiter = 0.5;
-
-        // Initialize turret
-        CommandScheduler.getInstance().schedule(robot.resetTurret());
-        CommandScheduler.getInstance().schedule(robot.setSwitcher(Launcher.SwitcherPosition.POLLEN));
+        fastLimit = 1.0;
+        slowLimit = 0.6;
+        driveLimiter = fastLimit;
 
         // Drive State Button
         driver1.getGamepadButton(GamepadKeys.Button.TOUCHPAD)
@@ -59,16 +90,16 @@ public class TwoController extends OpMode {
                         () -> (driveState == Drivetrain.DriveState.FIELD_CENTRIC)
                 ));
 
-        // Fast Button
-        driver1.getGamepadButton(GamepadKeys.Button.CROSS)
-                .whenHeld(new InstantCommand(() -> limiter = 0.8))
-                .whenReleased(new InstantCommand(() -> limiter = 0.5));
+        // Drive Slow: Left Trigger (While Held)
+        new Trigger(triggerPressed(driver1, GamepadKeys.Trigger.LEFT_TRIGGER))
+                .whenActive(new InstantCommand(() -> driveLimiter = slowLimit))
+                .whenInactive(new InstantCommand(() -> driveLimiter = fastLimit));
 
         // Intake Start/Stop Button
         driver1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenPressed(new ConditionalCommand(
                         robot.stopIntake(),
-                        robot.startIntake(),
+                        new SequentialCommandGroup(robot.startIntake(), robot.startTransfer()),
                         () -> (robot.getIntakeState() == Intake.IntakeState.ON)
                 ));
 
@@ -76,16 +107,8 @@ public class TwoController extends OpMode {
         driver1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(new ConditionalCommand(
                         robot.stopIntake(),
-                        robot.ejectIntake(),
+                        new SequentialCommandGroup(robot.ejectIntake(), robot.ejectTransfer()),
                         () -> (robot.getIntakeState() == Intake.IntakeState.REVERSE)
-                ));
-
-        // Transfer Eject Start/Stop Button
-        driver2.getGamepadButton(GamepadKeys.Button.CIRCLE)
-                .whenPressed(new ConditionalCommand(
-                        robot.stopTransfer(),
-                        robot.ejectTransfer(),
-                        () -> (robot.getTransferState() == Transfer.TransferState.REVERSE)
                 ));
 
         // Feeder Eject Start/Stop Button
@@ -119,7 +142,8 @@ public class TwoController extends OpMode {
                         optionsHeld
                 ));
 
-        // Feeder runs while Right Trigger is held
+        // Feeder runs while Right Trigger is held. It doesn't wait for the flywheel: the
+        // operator can fire at any time, using Launcher At Speed in telemetry as a guide.
         new Trigger(triggerPressed(driver2, GamepadKeys.Trigger.RIGHT_TRIGGER))
                 .whenActive(robot.startFeeder())
                 .whenInactive(robot.stopFeeder());
@@ -135,6 +159,20 @@ public class TwoController extends OpMode {
 
         BooleanSupplier LBHeld = () -> driver2.getButton(GamepadKeys.Button.LEFT_BUMPER);
 
+        driver1.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+                .whenPressed(new ConditionalCommand(
+                        new DeferredCommand(robot::raiseLifter, null),
+                        new DeferredCommand(robot::lowerLifter, null),
+                        () -> (robot.isLifterDown())
+                ));
+
+        driver1.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
+                .whenPressed(new ConditionalCommand(
+                        robot.closeGate(),
+                        robot.openGate(),
+                        () -> (robot.getGatePosition() == Lifter.GatePosition.OPEN)
+                ));
+
         // Switcher Position Toggle (with Left Bumper Held) / Lifter Raise/Lower Button
         driver2.getGamepadButton(GamepadKeys.Button.SQUARE)
                 .whenPressed(new ConditionalCommand(
@@ -144,8 +182,8 @@ public class TwoController extends OpMode {
                                 () -> (robot.getSwitcherPosition() == Launcher.SwitcherPosition.NECTAR)
                         ),
                         new ConditionalCommand(
-                                robot.raiseLifter(),
-                                robot.lowerLifter(),
+                                new DeferredCommand(robot::raiseLifter, null),
+                                new DeferredCommand(robot::lowerLifter, null),
                                 () -> (robot.isLifterDown())
                         ),
                         LBHeld
@@ -167,10 +205,42 @@ public class TwoController extends OpMode {
                         LBHeld
                 ));
 
+        // Change Between Velocities (with Left Bumper Held) / Transfer Eject Start/Stop Button
+        driver2.getGamepadButton(GamepadKeys.Button.CIRCLE)
+                .whenPressed(new ConditionalCommand(
+                        new ConditionalCommand(
+                                robot.setLauncherVelocity(Launcher.LauncherVelocity.NECTAR_FLOWER),
+                                robot.setLauncherVelocity(Launcher.LauncherVelocity.NECTAR_HIVE),
+                                () -> (true)
+                        ),
+                        new ConditionalCommand(
+                                robot.stopTransfer(),
+                                robot.ejectTransfer(),
+                                () -> (robot.getTransferState() == Transfer.TransferState.REVERSE)
+                        ),
+                        LBHeld
+                ));
+
+        new Trigger()
+                .whenActive(new InstantCommand(() -> gamepad2.rumble(1000)));
+
         // Telemetry
-        telemetry.addData("Status", "Initialized");
-        telemetry.addData("Drive Mode", driveState);
-        telemetry.update();
+        allTelemetry.addData("Status", "Initialized");
+        allTelemetry.addData("Drive Mode", driveState);
+        allTelemetry.update();
+    }
+
+    @Override
+    public void start() {
+        // So the first Loop Time doesn't include the time spent waiting in init
+        loopTimer.reset();
+
+        // Initialize turret + stinger
+        CommandScheduler.getInstance().schedule(robot.resetTurret());
+        CommandScheduler.getInstance().schedule(robot.setSwitcher(Launcher.SwitcherPosition.POLLEN));
+
+        CommandScheduler.getInstance().schedule(robot.downGate());
+        CommandScheduler.getInstance().schedule(robot.lowerStarter());
     }
 
     // Analog trigger thresholds: counts as pressed above PRESS, and only counts as
@@ -204,18 +274,23 @@ public class TwoController extends OpMode {
         driver1.readButtons();
         driver2.readButtons();
 
-        robot.drive(driveState, driver1, limiter);
+        robot.drive(driveState, driver1, driveLimiter);
 
-        telemetry.addData("Alliance", TransferData.ALLIANCE);
-        telemetry.addData("Drive Mode", driveState);
-        telemetry.addData("Drive Limiter", limiter);
+        // Time since the last loop started, which is how often the flywheel control runs
+        allTelemetry.addData("Loop Time (ms)", loopTimer.milliseconds());
+        loopTimer.reset();
+        allTelemetry.addData("Alliance", TransferData.ALLIANCE);
+        allTelemetry.addData("Drive Mode", driveState);
+        allTelemetry.addData("Drive Limiter", driveLimiter);
         robot.getTelemetry();
-        telemetry.update();
+        allTelemetry.update();
     }
 
     @Override
     public void stop() {
         // Reset Command Scheduler
         CommandScheduler.getInstance().reset();
+        if (panels != null) panels.setUpdateInterval(previousPanelsUpdateInterval);
     }
+
 }

@@ -21,8 +21,9 @@ public class Lifter extends SubsystemBase {
     private final LimitSwitch bottom;
 
     public enum GatePosition {
-        OPEN(0.4),
-        CLOSE(0);
+        OPEN(0.9),
+        CLOSE(0.5),
+        DOWN(0.1);
 
         final double pos;
         GatePosition(double pos) {
@@ -53,11 +54,11 @@ public class Lifter extends SubsystemBase {
     }
 
     public void lowerStarter() {
-        this.kicker.set(0.5);
+        this.kicker.set(0);
     }
 
     public void raiseStarter() {
-        this.kicker.set(0);
+        this.kicker.set(0.4);
     }
 
     private void setGate(GatePosition position) {
@@ -73,8 +74,16 @@ public class Lifter extends SubsystemBase {
         setGate(GatePosition.CLOSE);
     }
 
+    public void downGate() {
+        setGate(GatePosition.DOWN);
+    }
+
     public GatePosition getGatePosition() {
         return gatePosition;
+    }
+
+    public double getKickerPosition() {
+        return kicker.getRawPosition();
     }
 
     public double getLifterPower() {

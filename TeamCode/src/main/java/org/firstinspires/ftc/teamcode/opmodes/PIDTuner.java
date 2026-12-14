@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
@@ -7,7 +8,8 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
-@TeleOp(name="Flywheel PID Tuner")
+@Disabled
+@TeleOp(name="Flywheel PID Tuner", group="Testing")
 public class PIDTuner extends OpMode {
     private GamepadEx gamepad;
     private MotorEx flywheel;
@@ -47,6 +49,7 @@ public class PIDTuner extends OpMode {
     public void loop() {
         flywheel.setVelocity(1);
 
+        telemetry.addData("Motor Position", flywheel.motor.getCurrentPosition());
         telemetry.addData("Raw Power", flywheel.getRawPower());
 
     }
