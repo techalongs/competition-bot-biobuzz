@@ -1,5 +1,5 @@
 {
-  "about": "Wording for the gamepad cheat sheet (two-controller-cheatsheet.*). A GitHub workflow keeps it in step with TwoController.java on master; you can also edit it by hand. See README.md.",
+  "about": "Wording for the gamepad cheat sheet (controls.md, controls.pdf and the controls-N.png page images). A GitHub workflow keeps it in step with TwoController.java on this branch; you can also edit it by hand. See README.md.",
   "program": "Two Controller TeleOp (PID)",
   "source_commit": "4770e0ace8ac0aad83a9150bf577a9dd260c332c",
   "checked_commit": "4770e0ace8ac0aad83a9150bf577a9dd260c332c",
