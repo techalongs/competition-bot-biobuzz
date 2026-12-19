@@ -51,8 +51,9 @@ opmodes/  (TeleOp/Auto OpModes)  ──>  Robot  ──>  subsystems/  ──>  
 
 These rules apply to all code Claude writes or reviews here.
 
-- **Minimal comments.** Write none by default, and put units and meaning in names (`shootVelTicksPerSec`). The exception: a single-line `//` comment where the code needs context that names can't give, such as a hardware quirk or the button label above a gamepad binding. Never write multi-line comments, Javadoc, or `TODO`s. Explanations, rule citations, and open questions go in your reply, not the code. Leave existing comments alone unless asked to remove them.
+- **Minimal comments.** Write none by default, and put units and meaning in names (`shootVelTicksPerSec`). The exception: a single-line `//` comment where the code needs context that names can't give, such as a hardware quirk or the button label above a gamepad binding. Never write multi-line comments, Javadoc, or `TODO`s. Explanations, rule citations, and open questions go in your reply, not the code. Leave existing comments alone unless asked to remove them, but if your change makes one wrong, correct it.
 - **Keep it minimal.** Write the least code that does the job. No speculative options, helpers, or abstractions.
+- **Offer a better way, don't impose it.** Write the simple version first. If you are confident another approach is definitely better, explain why in your reply and ask whether to switch. The user decides.
 - **Don't refactor** existing code unless explicitly told to.
 - **Match Eleanor's style.** Use `Drivetrain`, `LED`, `LimitSwitch`, and `OneController` as references: short methods, `private final` hardware fields, hardware names passed into constructors, enums that carry their power or position value, and one-line `Robot` methods that return a `Command`. Where a reference file has more comments than this allows, the comment rule wins.
 - **Follow the existing design patterns in `TeamCode`.** If one looks like an anti-pattern, explain why in your reply and change nothing unless told to.
