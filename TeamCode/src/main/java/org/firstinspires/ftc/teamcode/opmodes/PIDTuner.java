@@ -8,7 +8,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
-@Disabled
+
 @TeleOp(name="Flywheel PID Tuner", group="Testing")
 public class PIDTuner extends OpMode {
     private GamepadEx gamepad;
@@ -24,7 +24,7 @@ public class PIDTuner extends OpMode {
         flywheel.setInverted(false);
         flywheel.setRunMode(Motor.RunMode.VelocityControl);
 
-        flywheel.setVeloCoefficients(0, 0, 0); // D is normally 0 for flywheel
+        flywheel.setVeloCoefficients(1, 1, 0); // D is normally 0 for flywheel
         flywheel.setFeedforwardCoefficients(0, 0, 0);
 
         setting = "F";
