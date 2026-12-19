@@ -10,7 +10,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.hardware.NewIMU;
-import org.firstinspires.ftc.teamcode.opmodes.TwoController;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -22,11 +21,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
-/**
- * A copy of {@link org.firstinspires.ftc.teamcode.Robot} that uses {@link Launcher}
- * instead of Launcher, and shows the launcher's target speed, power and whether it is at speed
- * in telemetry. Only {@link TwoController} uses it.
- */
 public class Robot {
     private final Drivetrain drivetrain;
     private final Intake intake;
@@ -114,13 +108,7 @@ public class Robot {
         return new InstantCommand(launcher::decreaseShootVel);
     }
 
-    /**
-     * Pulls in with the intake and transfer and spins up the launcher, until the command is
-     * cancelled. Bind it with {@code whenHeld} so that happens when the button is let go.
-     * Each mechanism then goes back to what it was doing before, so a launcher started with
-     * its own button keeps spinning. If another button changed a mechanism in the meantime,
-     * that mechanism is left as it is.
-     */
+    // Bind with whenHeld: on release, each mechanism goes back to what it was doing before
     public Command loadAndSpinUp() {
         return new CommandBase() {
             private Intake.IntakeState intakeBefore;
@@ -146,11 +134,7 @@ public class Robot {
         };
     }
 
-    /**
-     * Runs the transfer, intake and feeder backward, until the command is cancelled. Bind it
-     * with {@code whenHeld} so that happens when the button is let go. Each mechanism then
-     * goes back to what it was doing before, unless another button changed it in the meantime.
-     */
+    // Bind with whenHeld: on release, each mechanism goes back to what it was doing before
     public Command ejectAll() {
         return new CommandBase() {
             private Transfer.TransferState transferBefore;

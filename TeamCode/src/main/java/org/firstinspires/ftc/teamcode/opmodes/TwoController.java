@@ -28,25 +28,15 @@ import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
-/**
- * A copy of {@link org.firstinspires.ftc.teamcode.opmodes.TwoController} that drives a
- * {@link Robot}, so the flywheel is controlled by {@link Launcher}. The button
- * bindings are the same.
- * <p>
- * Telemetry also goes to Panels, often enough to graph the flywheel speed through a burst
- * of shots. The Driver Station only updates every 250 ms, too slowly to show the dips.
- */
 @TeleOp(name = "Two Controller TeleOp (PID)")
 public class TwoController extends OpMode {
-    // How often Panels is sent telemetry, in ms. Panels' default of 75 ms gives only about 3
-    // points between shots 250 ms apart. Faster than the loop makes no difference.
+    // Panels' default of 75 ms is too slow to graph the speed dips between shots
     private static final long PANELS_UPDATE_INTERVAL_MS = 20;
 
     // Driver Station and Panels together. Use this, not the OpMode's own telemetry.
     private Telemetry allTelemetry;
     private TelemetryManager panels;
-    // Panels' update interval when this OpMode started, put back in stop() so other OpModes
-    // aren't affected. The setting lasts until the Robot Controller app restarts.
+    // Restored in stop(), because the setting outlasts this OpMode
     private long previousPanelsUpdateInterval;
     private final ElapsedTime loopTimer = new ElapsedTime();
     private List<LynxModule> hubs;
@@ -60,9 +50,7 @@ public class TwoController extends OpMode {
 
     @Override
     public void init() {
-        // Bulk reads: one read per hub per loop returns all encoder, velocity,
-        // digital, and analog values. MANUAL means the values stay cached until
-        // clearBulkCache() is called at the top of loop().
+        // MANUAL caches each hub's sensor values until clearBulkCache() in loop()
         hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
@@ -119,11 +107,6 @@ public class TwoController extends OpMode {
                         () -> (robot.getFeederState() == Feeder.FeederState.REVERSE)
                 ));
 
-        // DPad Up/Down: alone they run mechanisms only while held (whenHeld cancels
-        // the command on release, which puts things back the way they were); with
-        // Options held they change launcher speed by 0.01 instead. Options is checked
-        // once, when the DPad is pressed, so releasing the buttons in either order
-        // does nothing extra.
         BooleanSupplier optionsHeld = () -> driver2.getButton(GamepadKeys.Button.OPTIONS);
 
         // DPad Up: Launcher Speed + (with Options) / Intake + Transfer + Flywheel while held
@@ -142,8 +125,7 @@ public class TwoController extends OpMode {
                         optionsHeld
                 ));
 
-        // Feeder runs while Right Trigger is held. It doesn't wait for the flywheel: the
-        // operator can fire at any time, using Launcher At Speed in telemetry as a guide.
+        // Feeder: Right Trigger (While Held)
         new Trigger(triggerPressed(driver2, GamepadKeys.Trigger.RIGHT_TRIGGER))
                 .whenActive(robot.startFeeder())
                 .whenInactive(robot.stopFeeder());
@@ -243,9 +225,7 @@ public class TwoController extends OpMode {
         CommandScheduler.getInstance().schedule(robot.lowerStarter());
     }
 
-    // Analog trigger thresholds: counts as pressed above PRESS, and only counts as
-    // released again below RELEASE, so a half-squeezed trigger hovering near one
-    // value can't make the mechanism flicker on and off.
+    // Two thresholds, so a half-squeezed trigger can't flicker on and off
     private static final double TRIGGER_PRESS = 0.5;
     private static final double TRIGGER_RELEASE = 0.2;
 
