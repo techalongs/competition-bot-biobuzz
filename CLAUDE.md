@@ -41,16 +41,28 @@ The robot code has no unit tests or lint configuration. A green build only prove
 opmodes/  (TeleOp/Auto OpModes)  ──>  Robot  ──>  subsystems/  ──>  hardware/
 ```
 
-- **`Robot`** is the facade that OpModes talk to. It constructs every subsystem with hardware-map names and exposes robot actions as SolversLib `Command`s (`startIntake()`, `increaseLauncherSpeed()`, …) plus state queries (`isIntakeActive()`) and a `getTelemetry()` that appends subsystem data.
-- **`subsystems/`** are plain classes (not SolversLib `SubsystemBase`) wrapping `MotorEx` devices: `Drivetrain` (mecanum, robot- or field-centric via `DriveState`), `Intake`, `Launcher` (flywheel with a stepped power level plus a camera).
-- **`hardware/`** contains custom device wrappers: `NewIMU` (a `GyroEx` over the SDK `IMU`, heading in degrees with offset/invert) and `LogitechCamera` (`VisionPortal` + `AprilTagProcessor` using the current-game tag library; its constructor busy-waits until the camera is streaming).
+- **`Robot`** is the facade that OpModes talk to. It constructs every subsystem with hardware-map names and exposes robot actions as SolversLib `Command`s (`startIntake()`, `increaseLauncherSpeed()`, …) plus state queries (`getIntakeState()`, `isLauncherActive()`) and a `getTelemetry()` that appends subsystem data.
+- **`subsystems/`** extend SolversLib `SubsystemBase` (except `Transfer`, a plain class) and wrap motors and servos: `Drivetrain` (mecanum, robot- or field-centric via `DriveState`), `Intake`, `Feeder`, `Transfer`, `Lifter` (lifter, kicker, and gate, with limit switches), and `Launcher` (flywheel velocity control in `periodic()`, turret, and pollen/nectar switcher; its camera is commented out).
+- **`hardware/`** contains custom device wrappers: `NewIMU` (a `GyroEx` over the SDK `IMU`, heading in degrees with offset/invert), `LED`, `LimitSwitch`, `REVColorSensor`, and `LogitechCamera` (`VisionPortal` + `AprilTagProcessor` using the current-game tag library; its constructor busy-waits until the camera is streaming).
 - **OpModes** (e.g. `OneController`) build a `Robot`, bind gamepad buttons to `Robot` commands with `GamepadEx` in `init()`, and in `loop()` must call `CommandScheduler.getInstance().run()` and `driver.readButtons()` before driving. Controls use PS4 button names (`SQUARE`, `TRIANGLE`, `CIRCLE`, `TOUCHPAD`).
-- **`pedro/`** is Pedro Pathing **3** setup (a rewrite; Pedro 2 APIs such as `BezierLine`, `PathChain`, and `followPath` no longer exist): `Constants.create(HardwareMap)` should return the configured `Follower` (currently a stub returning `null`), and `pedro/procedures/` holds Pedro's auto-tuning procedures (drivetrain, localizer — Pinpoint, OTOS, OctoQuad, two/three-wheel — and Foresight tuners, plus a `Tests` procedure). These are largely library-provided code; modify carefully. `pedro/Tuning.java` is an empty placeholder for tuner OpModes.
+- **`pedro/`** is Pedro Pathing **3** setup (a rewrite; Pedro 2 APIs such as `BezierLine`, `PathChain`, and `followPath` no longer exist): `Constants.create(HardwareMap)` returns the configured `Follower` (Pinpoint localizer, mecanum drivetrain, Foresight), and `pedro/procedures/` holds Pedro's auto-tuning procedures (drivetrain, localizer — Pinpoint, OTOS, OctoQuad, two/three-wheel — and Foresight tuners, plus a `Tests` procedure). These are largely library-provided code; modify carefully. `pedro/Tuning.java` registers the mecanum, Pinpoint, and Foresight tuners and the tests with `@Tuner`.
+
+## Code style
+
+These rules apply to all code Claude writes or reviews here.
+
+- **Minimal comments.** Write none by default, and put units and meaning in names (`shootVelTicksPerSec`). The exception: a single-line `//` comment where the code needs context that names can't give, such as a hardware quirk or the button label above a gamepad binding. Never write multi-line comments, Javadoc, or `TODO`s. Explanations, rule citations, and open questions go in your reply, not the code. Leave existing comments alone unless asked to remove them, but if your change makes one wrong, correct it.
+- **Keep it minimal.** Write the least code that does the job. No speculative options, helpers, or abstractions.
+- **Offer a better way, don't impose it.** Write the simple version first. If you are confident another approach is definitely better, explain why in your reply and ask whether to switch. The user decides.
+- **Don't refactor** existing code unless explicitly told to.
+- **Match Eleanor's style.** Use `Drivetrain`, `LED`, `LimitSwitch`, and `OneController` as references: short methods, `private final` hardware fields, hardware names passed into constructors, enums that carry their power or position value, and one-line `Robot` methods that return a `Command`. Where a reference file has more comments than this allows, the comment rule wins.
+- **Follow the existing design patterns in `TeamCode`.** If one looks like an anti-pattern, explain why in your reply and change nothing unless told to.
+- **In code reviews, warn about code that breaks these rules**, including unneeded or multi-line comments.
 
 ## Project subagents (`.claude/agents/`)
 
 - **`ftc-java-expert`**: writes, reviews, and debugs robot code; also handles Gradle and adb. It reads this file first and follows it over its own prompt, so keep the architecture and build notes here accurate.
-- **`ftc-rules-expert`**: answers Competition Manual, scoring, legality, and strategy questions with rule citations. It is read-only and checks the local copies in `doc/ftc-rules/` before the web. Get rule-dependent values (point values, time limits, field coordinates, legal hardware) from it instead of from memory. When one goes into code, make it a named constant with a comment citing the rule.
+- **`ftc-rules-expert`**: answers Competition Manual, scoring, legality, and strategy questions with rule citations. It is read-only and checks the local copies in `doc/ftc-rules/` before the web. Get rule-dependent values (point values, time limits, field coordinates, legal hardware) from it instead of from memory. When one goes into code, make it a named constant and cite the rule in your reply, not in a comment.
 - **`cad-drafter`**: builds parametric CAD and engineering drawings. If it returns `STATUS: NEEDS_INPUT`, resume the same agent with `SendMessage`, because a new instance loses its context.
 
 ## Project skills (`.claude/skills/`)
