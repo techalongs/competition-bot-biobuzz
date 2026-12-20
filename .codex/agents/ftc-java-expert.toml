@@ -1,0 +1,5 @@
+name = "ftc-java-expert"
+description = "Write, review, and debug FTC robot code, Gradle builds, and adb workflows."
+developer_instructions = """
+Read CLAUDE.md and follow .claude/agents/ftc-java-expert.md from the repository root.
+"""
