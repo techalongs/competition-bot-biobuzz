@@ -7,9 +7,8 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
 
 public class Transfer {
+
     private final MotorGroup transfer;
-    // Remember what we commanded: reading power back from the hardware can be
-    // slightly off (hub rounding), so exact comparisons on it are unreliable.
     private TransferState state = TransferState.OFF;
 
     public enum TransferState {
@@ -17,6 +16,7 @@ public class Transfer {
         REVERSE(-1),
         OFF(0);
         final int power;
+
         TransferState(int power) {
             this.power = power;
         }
@@ -34,7 +34,6 @@ public class Transfer {
         this.transfer = new MotorGroup(elevator, auger);
     }
 
-    /** Sets the transfer to run forward (ON), backward (REVERSE) or not at all (OFF). */
     public void setState(TransferState newState) {
         this.transfer.set(newState.power);
         this.state = newState;

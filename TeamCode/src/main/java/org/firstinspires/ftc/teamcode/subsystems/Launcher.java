@@ -13,6 +13,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 @Configurable
 public class Launcher extends SubsystemBase {
+
     // Speeds are in encoder ticks per second (28 ticks per motor turn)
     public static double DEFAULT_SHOOT_VELOCITY = LauncherVelocity.POLLEN_HIVE.vel;
     public static double MAX_SHOOT_VELOCITY = 2300;
@@ -24,6 +25,7 @@ public class Launcher extends SubsystemBase {
     public static double FLYWHEEL_KP = 0.001; // power per tick/s of error
     public static double FLYWHEEL_KI = 0.001; // power per tick/s of error, per second
     public final double MAX_I_POWER = 0.1;
+
     // Keep above the speed reading's jitter (about 20 ticks/s), or full power kicks in by itself
     public static double FULL_POWER_ERROR = 40;
 
@@ -31,9 +33,8 @@ public class Launcher extends SubsystemBase {
     public double AT_SPEED_TIME = 0.1; // seconds
 
     public double shootVel = DEFAULT_SHOOT_VELOCITY;
-    // Commanded state, because power read back from the hub can be slightly off
+
     private boolean running = false;
-    // Assumed until the switcher is first commanded
     private SwitcherPosition switcherPosition = SwitcherPosition.POLLEN;
     private final MotorEx flywheel;
     private final PIDFController flywheelPid = new PIDFController(FLYWHEEL_KP, FLYWHEEL_KI, 0, 0);
@@ -72,7 +73,6 @@ public class Launcher extends SubsystemBase {
         this.flywheel = new MotorEx(hardwareMap, flywheel, Motor.GoBILDA.BARE); // TODO: add customCPR (28?) and customRPM (6000?)
         this.flywheel.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT);
         this.flywheel.setInverted(false);
-        // RawPower: periodic() decides the power, not MotorEx's velocity mode
         this.flywheel.setRunMode(Motor.RunMode.RawPower);
         applyPidGains();
 
@@ -101,7 +101,6 @@ public class Launcher extends SubsystemBase {
             double feedforward = shootVel > 0 ? FLYWHEEL_KS + FLYWHEEL_KV * shootVel : 0;
             power = feedforward + flywheelPid.calculate(velocity, shootVel);
         }
-        // Negative power would drive the flywheel backward
         flywheel.set(Math.max(0, Math.min(1, power)));
 
         boolean nowInTolerance = Math.abs(shootVel - velocity) <= AT_SPEED_TOLERANCE;
@@ -124,7 +123,6 @@ public class Launcher extends SubsystemBase {
     }
 
     public void startLauncher() {
-        // Resetting while already running would make the speed sag
         if (!running) flywheelPid.reset();
         running = true;
     }
@@ -177,7 +175,6 @@ public class Launcher extends SubsystemBase {
     }
 
     public void aim(AprilTagClusterDetection cluster) {
-        // Minimize bearing
         double bearing = cluster.ftcPose.bearing; // Positive - left, Negative - right
         turret.set(turret.get() - bearing);
     }

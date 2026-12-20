@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
@@ -12,10 +11,7 @@ public class Lifter extends SubsystemBase {
     private final CRServo lifter;
     private final ServoEx kicker;
     private final ServoEx gate;
-  
-    // Remember what we commanded: reading the position back from the hardware
-    // can be slightly off, so exact comparisons on it are unreliable. The gate
-    // isn't moved until first commanded, so this starts as an assumption.
+
     private GatePosition gatePosition = GatePosition.CLOSE;
     private final LimitSwitch top;
     private final LimitSwitch bottom;
@@ -26,6 +22,7 @@ public class Lifter extends SubsystemBase {
         DOWN(0.1);
 
         final double pos;
+
         GatePosition(double pos) {
             this.pos = pos;
         }
@@ -91,6 +88,6 @@ public class Lifter extends SubsystemBase {
     }
 
     public boolean[] getLimitSwitches() {
-        return new boolean[] {bottom.isPressed(), top.isPressed()};
+        return new boolean[]{bottom.isPressed(), top.isPressed()};
     }
 }

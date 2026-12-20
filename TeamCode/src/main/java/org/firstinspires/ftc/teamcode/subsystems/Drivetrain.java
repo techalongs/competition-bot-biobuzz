@@ -10,6 +10,7 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import org.firstinspires.ftc.teamcode.hardware.NewIMU;
 
 public class Drivetrain extends SubsystemBase {
+
     private final MecanumDrive drivetrain;
     private final NewIMU imu;
 
@@ -19,7 +20,6 @@ public class Drivetrain extends SubsystemBase {
     }
 
     public Drivetrain(HardwareMap hardwareMap, String fL, String fR, String bL, String bR, NewIMU imu) {
-        // TODO: Check RPMs
         MotorEx frontLeft = new MotorEx(hardwareMap, fL, Motor.GoBILDA.RPM_312);
         MotorEx frontRight = new MotorEx(hardwareMap, fR, Motor.GoBILDA.RPM_312);
         MotorEx backLeft = new MotorEx(hardwareMap, bL, Motor.GoBILDA.RPM_312);

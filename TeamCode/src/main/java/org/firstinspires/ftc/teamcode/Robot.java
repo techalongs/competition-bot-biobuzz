@@ -19,9 +19,11 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 import java.util.Arrays;
 import java.util.Collections;
+
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
 public class Robot {
+
     private final Drivetrain drivetrain;
     private final Intake intake;
     private final Feeder feeder;
@@ -47,9 +49,13 @@ public class Robot {
     }
 
     public void drive(Drivetrain.DriveState state, GamepadEx gamepad, double limiter) {
-        if (state == Drivetrain.DriveState.ROBOT_CENTRIC) drivetrain.driveRobotCentric(gamepad, limiter);
-        else if (state == Drivetrain.DriveState.FIELD_CENTRIC) drivetrain.driveFieldCentric(gamepad, limiter);
-        else throw new IllegalArgumentException("Not a valid Drive State");
+        if (state == Drivetrain.DriveState.ROBOT_CENTRIC) {
+            drivetrain.driveRobotCentric(gamepad, limiter);
+        } else if (state == Drivetrain.DriveState.FIELD_CENTRIC) {
+            drivetrain.driveFieldCentric(gamepad, limiter);
+        } else {
+            throw new IllegalArgumentException("Not a valid Drive State");
+        }
     }
 
     public Command startIntake() {
@@ -108,7 +114,9 @@ public class Robot {
         return new InstantCommand(launcher::decreaseShootVel);
     }
 
-    // Bind with whenHeld: on release, each mechanism goes back to what it was doing before
+    /**
+     * Bind with whenHeld: on release, each mechanism goes back to what it was doing before
+     */
     public Command loadAndSpinUp() {
         return new CommandBase() {
             private Intake.IntakeState intakeBefore;
@@ -128,13 +136,16 @@ public class Robot {
             @Override
             public void end(boolean interrupted) {
                 if (intake.getIntakeState() == Intake.IntakeState.ON) intake.setState(intakeBefore);
-                if (transfer.getTransferState() == Transfer.TransferState.ON) transfer.setState(transferBefore);
+                if (transfer.getTransferState() == Transfer.TransferState.ON)
+                    transfer.setState(transferBefore);
                 if (launcher.isRunning() && !launcherWasRunning) launcher.stopLauncher();
             }
         };
     }
 
-    // Bind with whenHeld: on release, each mechanism goes back to what it was doing before
+    /**
+     * Bind with whenHeld: on release, each mechanism goes back to what it was doing before
+     */
     public Command ejectAll() {
         return new CommandBase() {
             private Transfer.TransferState transferBefore;
@@ -153,9 +164,12 @@ public class Robot {
 
             @Override
             public void end(boolean interrupted) {
-                if (transfer.getTransferState() == Transfer.TransferState.REVERSE) transfer.setState(transferBefore);
-                if (intake.getIntakeState() == Intake.IntakeState.REVERSE) intake.setState(intakeBefore);
-                if (feeder.getFeederState() == Feeder.FeederState.REVERSE) feeder.setState(feederBefore);
+                if (transfer.getTransferState() == Transfer.TransferState.REVERSE)
+                    transfer.setState(transferBefore);
+                if (intake.getIntakeState() == Intake.IntakeState.REVERSE)
+                    intake.setState(intakeBefore);
+                if (feeder.getFeederState() == Feeder.FeederState.REVERSE)
+                    feeder.setState(feederBefore);
             }
         };
     }
@@ -215,6 +229,7 @@ public class Robot {
     public Feeder.FeederState getFeederState() {
         return feeder.getFeederState();
     }
+
     public Transfer.TransferState getTransferState() {
         return transfer.getTransferState();
     }
