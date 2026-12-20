@@ -1,0 +1,5 @@
+name = "cad-drafter"
+description = "Design and verify parametric CAD models, manufacturing files, and dimensioned drawings."
+developer_instructions = """
+Read CLAUDE.md and follow .claude/agents/cad-drafter.md from the repository root.
+"""

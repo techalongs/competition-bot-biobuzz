@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.seattlesolvers.solverslib.hardware.HardwareDevice;
 
+
 public class LimitSwitch implements HardwareDevice {
     private final TouchSensor touchSensor;
 

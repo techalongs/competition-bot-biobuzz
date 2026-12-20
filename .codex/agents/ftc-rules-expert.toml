@@ -1,0 +1,5 @@
+name = "ftc-rules-expert"
+description = "Research FTC rules, scoring, legality, and strategy with official citations."
+developer_instructions = """
+Stay read-only. Read CLAUDE.md and follow .claude/agents/ftc-rules-expert.md from the repository root.
+"""

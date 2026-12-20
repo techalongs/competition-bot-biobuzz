@@ -67,6 +67,10 @@ These rules apply to all code Claude writes or reviews here.
 
 ## Project skills (`.claude/skills/`)
 
+- **`ftc-code-review`** reviews TeamCode changes for robot behavior, command conflicts, Android compatibility and team style.
+- **`hardware-config`** traces hardware lookups by OpMode and compares the required names and types with a Control Hub configuration.
+- **`pedro-tuning`** guides Pedro Pathing 3 AutoTune for mecanum, Pinpoint and Foresight and checks tracking against measured motion.
+- **`flywheel-pid-tuning`** uses Panels traces to diagnose launcher speed, tune feedforward and PI, and verify recovery between shots.
 - **`robot-log-diagnosis`**: pulls robot logs over adb and traces a crash, hang, disconnect, brownout, or slow loop to the line of team code. Single-file Java scripts run with `java`.
 - **`mechanism-calc`**: gear ratios, flywheel speed and range, motor torque and current margin, and encoder velocity setpoints, from a tested calculator instead of mental arithmetic. Single-file Java run with `java`.
 - **`ftc-docs-refresh`**: refreshes the local copies of official FTC documents in `doc/ftc-rules/` (the Team Q&A and the Competition Manual). Written in Python: the Q&A script needs Python 3.9+, the manual script 3.13+, standard library only. Run it after each Thursday Team Update or when `ftc-rules-expert` reports a copy is missing or behind.

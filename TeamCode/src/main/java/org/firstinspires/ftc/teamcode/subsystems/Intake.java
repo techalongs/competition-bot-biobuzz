@@ -7,9 +7,8 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
 
 public class Intake extends SubsystemBase {
+
     private final MotorGroup intake;
-    // Remember what we commanded: reading power back from the hardware can be
-    // slightly off (hub rounding), so exact comparisons on it are unreliable.
     private IntakeState state = IntakeState.OFF;
 
     public enum IntakeState {
@@ -17,6 +16,7 @@ public class Intake extends SubsystemBase {
         REVERSE(-0.75),
         OFF(0);
         final double power;
+
         IntakeState(double power) {
             this.power = power;
         }
@@ -37,7 +37,6 @@ public class Intake extends SubsystemBase {
         intake = new MotorGroup(rightIntake, leftIntake);
     }
 
-    /** Sets the intake to run forward (ON), backward (REVERSE) or not at all (OFF). */
     public void setState(IntakeState newState) {
         this.intake.set(newState.power);
         this.state = newState;

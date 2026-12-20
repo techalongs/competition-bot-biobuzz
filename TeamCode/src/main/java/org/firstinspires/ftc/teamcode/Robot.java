@@ -10,7 +10,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.hardware.NewIMU;
-import org.firstinspires.ftc.teamcode.opmodes.TwoController;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -20,14 +19,11 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 import java.util.Arrays;
 import java.util.Collections;
+
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
-/**
- * A copy of {@link org.firstinspires.ftc.teamcode.Robot} that uses {@link Launcher}
- * instead of Launcher, and shows the launcher's target speed, power and whether it is at speed
- * in telemetry. Only {@link TwoController} uses it.
- */
 public class Robot {
+
     private final Drivetrain drivetrain;
     private final Intake intake;
     private final Feeder feeder;
@@ -53,9 +49,13 @@ public class Robot {
     }
 
     public void drive(Drivetrain.DriveState state, GamepadEx gamepad, double limiter) {
-        if (state == Drivetrain.DriveState.ROBOT_CENTRIC) drivetrain.driveRobotCentric(gamepad, limiter);
-        else if (state == Drivetrain.DriveState.FIELD_CENTRIC) drivetrain.driveFieldCentric(gamepad, limiter);
-        else throw new IllegalArgumentException("Not a valid Drive State");
+        if (state == Drivetrain.DriveState.ROBOT_CENTRIC) {
+            drivetrain.driveRobotCentric(gamepad, limiter);
+        } else if (state == Drivetrain.DriveState.FIELD_CENTRIC) {
+            drivetrain.driveFieldCentric(gamepad, limiter);
+        } else {
+            throw new IllegalArgumentException("Not a valid Drive State");
+        }
     }
 
     public Command startIntake() {
@@ -115,11 +115,7 @@ public class Robot {
     }
 
     /**
-     * Pulls in with the intake and transfer and spins up the launcher, until the command is
-     * cancelled. Bind it with {@code whenHeld} so that happens when the button is let go.
-     * Each mechanism then goes back to what it was doing before, so a launcher started with
-     * its own button keeps spinning. If another button changed a mechanism in the meantime,
-     * that mechanism is left as it is.
+     * Bind with whenHeld: on release, each mechanism goes back to what it was doing before
      */
     public Command loadAndSpinUp() {
         return new CommandBase() {
@@ -140,16 +136,15 @@ public class Robot {
             @Override
             public void end(boolean interrupted) {
                 if (intake.getIntakeState() == Intake.IntakeState.ON) intake.setState(intakeBefore);
-                if (transfer.getTransferState() == Transfer.TransferState.ON) transfer.setState(transferBefore);
+                if (transfer.getTransferState() == Transfer.TransferState.ON)
+                    transfer.setState(transferBefore);
                 if (launcher.isRunning() && !launcherWasRunning) launcher.stopLauncher();
             }
         };
     }
 
     /**
-     * Runs the transfer, intake and feeder backward, until the command is cancelled. Bind it
-     * with {@code whenHeld} so that happens when the button is let go. Each mechanism then
-     * goes back to what it was doing before, unless another button changed it in the meantime.
+     * Bind with whenHeld: on release, each mechanism goes back to what it was doing before
      */
     public Command ejectAll() {
         return new CommandBase() {
@@ -169,9 +164,12 @@ public class Robot {
 
             @Override
             public void end(boolean interrupted) {
-                if (transfer.getTransferState() == Transfer.TransferState.REVERSE) transfer.setState(transferBefore);
-                if (intake.getIntakeState() == Intake.IntakeState.REVERSE) intake.setState(intakeBefore);
-                if (feeder.getFeederState() == Feeder.FeederState.REVERSE) feeder.setState(feederBefore);
+                if (transfer.getTransferState() == Transfer.TransferState.REVERSE)
+                    transfer.setState(transferBefore);
+                if (intake.getIntakeState() == Intake.IntakeState.REVERSE)
+                    intake.setState(intakeBefore);
+                if (feeder.getFeederState() == Feeder.FeederState.REVERSE)
+                    feeder.setState(feederBefore);
             }
         };
     }
@@ -231,6 +229,7 @@ public class Robot {
     public Feeder.FeederState getFeederState() {
         return feeder.getFeederState();
     }
+
     public Transfer.TransferState getTransferState() {
         return transfer.getTransferState();
     }

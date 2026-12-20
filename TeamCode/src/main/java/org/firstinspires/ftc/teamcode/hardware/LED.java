@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.seattlesolvers.solverslib.hardware.HardwareDevice;
 
 public class LED implements HardwareDevice {
+
     public enum Color {
         RED(0.277),
         GREEN(0.5),
@@ -12,6 +13,7 @@ public class LED implements HardwareDevice {
         YELLOW(0.388);
 
         private final double pos;
+
         Color(double pos) {
             this.pos = pos;
         }

@@ -12,6 +12,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AxesReference;
 import org.firstinspires.ftc.robotcore.external.navigation.Orientation;
 
 public class NewIMU extends GyroEx {
+
     private final IMU imu;
 
     private double offset;
@@ -59,7 +60,7 @@ public class NewIMU extends GyroEx {
                 AxesReference.INTRINSIC, AxesOrder.ZXY, AngleUnit.DEGREES
         );
 
-        return new double[] {orientation.firstAngle, orientation.secondAngle, orientation.thirdAngle};
+        return new double[]{orientation.firstAngle, orientation.secondAngle, orientation.thirdAngle};
     }
 
     @Override

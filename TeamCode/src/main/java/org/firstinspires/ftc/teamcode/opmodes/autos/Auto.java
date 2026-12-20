@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
@@ -15,6 +14,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Full Auto")
 public class Auto extends OpMode {
+
     private Robot robot;
     private GamepadEx gamepad;
     private Follower follower;
@@ -25,7 +25,7 @@ public class Auto extends OpMode {
         robot = new Robot(hardwareMap, telemetry);
         gamepad = new GamepadEx(gamepad1);
         follower = Constants.create(hardwareMap);
-        autoType = new String[] {"High", "Red"};
+        autoType = new String[]{"High", "Red"};
 
         gamepad.getGamepadButton(GamepadKeys.Button.TRIANGLE)
                 .whenPressed(new InstantCommand(() -> autoType[0] = "High"));
@@ -64,8 +64,11 @@ public class Auto extends OpMode {
     public void start() {
         TransferData.ALLIANCE = autoType[1];
 
-        if (TransferData.ALLIANCE.equals("Blue")) follower.setPose(Poses.getPose(Poses.BLUE_FACTORY, Poses.START));
-        else follower.setPose(Poses.getPose(Poses.RED_FACTORY, Poses.START));
+        if (TransferData.ALLIANCE.equals("Blue")) {
+            follower.setPose(Poses.getPose(Poses.BLUE_FACTORY, Poses.START));
+        } else {
+            follower.setPose(Poses.getPose(Poses.RED_FACTORY, Poses.START));
+        }
 
         follower.update();
 
@@ -87,8 +90,6 @@ public class Auto extends OpMode {
 
     @Override
     public void stop() {
-        // The scheduler is shared between OpModes. Without this, TeleOp would keep running
-        // Auto's commands and its launcher, which could spin the flywheel by itself.
         CommandScheduler.getInstance().reset();
         TransferData.autoEndPose = follower.pose();
     }

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public class LogitechCamera implements HardwareDevice {
+
     private final AprilTagProcessor processor;
     private final VisionPortal visionPortal;
 
@@ -36,7 +37,9 @@ public class LogitechCamera implements HardwareDevice {
                 .addProcessor(processor)
                 .build();
 
-        while (visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING) {}
+        while (visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING) {
+            // Do nothing
+        }
 
         // TODO: review camera footage - ensure exposure and gain is okay
         ExposureControl exposureControl = visionPortal.getCameraControl(ExposureControl.class);

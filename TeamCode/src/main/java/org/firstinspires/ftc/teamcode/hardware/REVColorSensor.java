@@ -15,8 +15,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  *
  * @author Arush - FTC 23511
  */
-
 public class REVColorSensor implements HardwareDevice {
+
     private final NormalizedColorSensor colorSensor;
     private DistanceUnit distanceUnit;
 
@@ -74,7 +74,7 @@ public class REVColorSensor implements HardwareDevice {
      * @return an int array representing ARGB
      */
     public float[] getARGB() {
-        return new float[]{ alpha(), red(), green(), blue() };
+        return new float[]{alpha(), red(), green(), blue()};
     }
 
     /**
