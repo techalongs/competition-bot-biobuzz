@@ -12,6 +12,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.hardware.NewIMU;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Feeder;
+import org.firstinspires.ftc.teamcode.subsystems.FlowerEater;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Lifter;
@@ -30,6 +31,7 @@ public class Robot {
     private final Transfer transfer;
     private final Launcher launcher;
     private final Lifter lifter;
+    private final FlowerEater flowerEater;
     private final Telemetry telemetry;
     private final NewIMU imu;
 
@@ -39,12 +41,10 @@ public class Robot {
         intake = new Intake(hardwareMap, "rightIntake", "leftIntake");
         feeder = new Feeder(hardwareMap, "leftFeeder", "rightFeeder");
         transfer = new Transfer(hardwareMap, "auger", "elevator");
-
         launcher = new Launcher(hardwareMap, "flywheel", "turret", "switcher", "webcam");
         // launcher.setDefaultCommand(autoaim()); TODO: Fix
-
         lifter = new Lifter(hardwareMap, "lifterLifter", "lifterKicker", "lifterGate", "lifterUp", "lifterDown");
-
+        flowerEater = new FlowerEater(hardwareMap, "flowerEater");
         this.telemetry = telemetry;
     }
 
@@ -80,6 +80,13 @@ public class Robot {
 
     public Command ejectFeeder() {
         return new InstantCommand(feeder::eject);
+    }
+
+    public Command lowerFlowerEater() {
+        return new InstantCommand(flowerEater::lowerFlowerEater);
+    }
+    public Command raiseFlowerEater() {
+        return new InstantCommand(flowerEater::raiseFlowerEater);
     }
 
     public Command startTransfer() {
@@ -252,6 +259,10 @@ public class Robot {
 
     public Lifter.GatePosition getGatePosition() {
         return lifter.getGatePosition();
+    }
+
+    public FlowerEater.EaterPosition getFlowerEaterPosition() {
+        return flowerEater.getFlowerEaterPosition();
     }
 
     public void getTelemetry() {

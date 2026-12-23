@@ -20,6 +20,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Feeder;
+import org.firstinspires.ftc.teamcode.subsystems.FlowerEater;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Lifter;
@@ -137,6 +138,13 @@ public class TwoController extends OpMode {
                         robot.stopLauncher(),
                         robot.startLauncher(),
                         () -> (robot.isLauncherActive())
+                ));
+
+        driver2.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
+                .whenPressed(new ConditionalCommand(
+                        robot.lowerFlowerEater(),
+                        robot.raiseFlowerEater(),
+                        () -> (robot.getFlowerEaterPosition() == FlowerEater.EaterPosition.UP)
                 ));
 
         BooleanSupplier LBHeld = () -> driver2.getButton(GamepadKeys.Button.LEFT_BUMPER);
