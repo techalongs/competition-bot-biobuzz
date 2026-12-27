@@ -17,14 +17,13 @@ Connect as gamepad 1: hold Options and press Cross.
 - **R1**: Intake (toggle). Pulls in with intake and transfer. Turning off stops only the intake.
 - **L2**: Slow mode (hold). Drives at 0.6, not 1.0. Shown as Drive Limiter.
 - **Right stick**: Turn. Push left or right to turn.
-- **D-pad up**: Lifter. If down, raises the lifter; otherwise stops it.
 - **D-pad left**: Gate (toggle). Opens or closes the gate, which starts down.
 
 Good to know:
 
 - Robot mode: stick up drives toward the robot's front.
 - Field mode: stick up always drives the same way across the field.
-- Gamepad 2 also runs the intake while it holds its D-pad up or down, and works the transfer, lifter and gate.
+- Gamepad 2 also runs the intake while it holds its D-pad up or down, and works the transfer and gate.
 - While reversing, R1 switches the intake straight to pulling in. L1 does the opposite.
 
 ## Gamepad 2: Operator
@@ -36,19 +35,20 @@ Connect as gamepad 2: hold Options and press Circle.
 - **D-pad down**: Reverse all (hold). Runs the intake, transfer, and feeder backward. Options held: speed −10
 - **R2**: Feeder (hold). Squeeze to feed. Let go to stop.
 - **R1**: Launcher (toggle). Spins the flywheel.
+- **D-pad right**: Flower eater (toggle). Lowers or raises it. First press lowers it.
 - **Options**: Launcher speed. Hold it, then tap D-pad up or down to change speed by 10.
 - **Triangle**: Feeder reverse (toggle). Runs it backward.
 - **Circle**: Transfer reverse (toggle). Runs it backward. L1 held: launcher speed 700.
 - **Cross**: Transfer (toggle). Runs it forward.
-- **Square**: Lifter. If down, raises the lifter; otherwise stops it.
+- **Square**: Switcher. L1 held: flips the switcher between Pollen and Nectar.
 
 Good to know:
 
 - When you let go of the D-pad, anything that was already running keeps running.
 - Launcher speed starts at 1120, shown as Launcher Target; fire when Launcher At Speed is true.
-- Turret, switcher (to Pollen), gate (down) and kicker move on Start. Keep hands clear.
-- After the lifter reaches the top it keeps running until you press Square again.
+- Turret, switcher (to Pollen) and gate (down) move on Start. Keep hands clear.
+- The lifter has no working button in this version: nothing runs it.
 
 ---
 
-Made from TwoController.java (commit 4770e0a) on 14 Dec 2026. When the button code changes, print a fresh copy from doc/controls on GitHub.
+Made from TwoController.java (commit 77e8b0d) on 27 Dec 2026. When the button code changes, print a fresh copy from doc/controls on GitHub.
