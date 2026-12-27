@@ -12,15 +12,15 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.hardware.NewIMU;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Feeder;
+import org.firstinspires.ftc.teamcode.subsystems.FlowerEater;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Lifter;
+import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 import java.util.Arrays;
 import java.util.Collections;
-
-import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
 public class Robot {
 
@@ -30,6 +30,7 @@ public class Robot {
     private final Transfer transfer;
     private final Launcher launcher;
     private final Lifter lifter;
+    private final FlowerEater flowerEater;
     private final Telemetry telemetry;
     private final NewIMU imu;
 
@@ -39,12 +40,10 @@ public class Robot {
         intake = new Intake(hardwareMap, "rightIntake", "leftIntake");
         feeder = new Feeder(hardwareMap, "leftFeeder", "rightFeeder");
         transfer = new Transfer(hardwareMap, "auger", "elevator");
-
         launcher = new Launcher(hardwareMap, "flywheel", "turret", "switcher", "webcam");
         // launcher.setDefaultCommand(autoaim()); TODO: Fix
-
-        lifter = new Lifter(hardwareMap, "lifterLifter", "lifterKicker", "lifterGate", "lifterUp", "lifterDown");
-
+        lifter = new Lifter(hardwareMap, "lifterLifter", "lifterGate", "lifterUp", "lifterDown");
+        flowerEater = new FlowerEater(hardwareMap, "flowerEater");
         this.telemetry = telemetry;
     }
 
@@ -80,6 +79,13 @@ public class Robot {
 
     public Command ejectFeeder() {
         return new InstantCommand(feeder::eject);
+    }
+
+    public Command lowerFlowerEater() {
+        return new InstantCommand(flowerEater::lowerFlowerEater);
+    }
+    public Command raiseFlowerEater() {
+        return new InstantCommand(flowerEater::raiseFlowerEater);
     }
 
     public Command startTransfer() {
@@ -190,18 +196,9 @@ public class Robot {
         return new InstantCommand(() -> launcher.setPosition(position));
     }
 
-    public Command lowerStarter() {
-        return new InstantCommand(lifter::lowerStarter);
-    }
-
     public Command raiseLifter() {
         return new LambdaCommand()
-                .setExecute(() -> {
-                    lifter.raiseStarter();
-                    lifter.raise();
-                })
-                .setIsFinished(() -> lifter.getLimitSwitches()[1])
-                .setEnd(lifter::lowerStarter);
+                .setIsFinished(() -> lifter.getLimitSwitches()[1]);
     }
 
     public Command lowerLifter() {
@@ -254,6 +251,10 @@ public class Robot {
         return lifter.getGatePosition();
     }
 
+    public FlowerEater.EaterPosition getFlowerEaterPosition() {
+        return flowerEater.getFlowerEaterPosition();
+    }
+
     public void getTelemetry() {
         telemetry.addLine("--------------------");
         telemetry.addData("Launcher Target", launcher.getTargetVelocity());
@@ -269,7 +270,6 @@ public class Robot {
         telemetry.addData("Feeder Power", feeder.getPower());
         telemetry.addLine("--------------------");
         telemetry.addData("Lifter Power", lifter.getLifterPower());
-        telemetry.addData("Kicker Position", lifter.getKickerPosition());
         telemetry.addData("Lifter Limit Switches", Arrays.toString(lifter.getLimitSwitches()));
         telemetry.addData("Gate Position", lifter.getGatePosition());
     }
