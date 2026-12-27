@@ -72,7 +72,7 @@ public class Launcher extends SubsystemBase {
     public Launcher(HardwareMap hardwareMap, String flywheel, String turret, String switcher, String camera) {
         this.flywheel = new MotorEx(hardwareMap, flywheel, Motor.GoBILDA.BARE); // TODO: add customCPR (28?) and customRPM (6000?)
         this.flywheel.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT);
-        this.flywheel.setInverted(false);
+        this.flywheel.setInverted(true);
         this.flywheel.setRunMode(Motor.RunMode.RawPower);
         applyPidGains();
 
