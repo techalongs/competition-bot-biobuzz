@@ -16,8 +16,8 @@ public class Lifter extends SubsystemBase {
     private final LimitSwitch bottom;
 
     public enum GatePosition {
-        OPEN(1),
-        CLOSE(0);
+        OPEN(0),
+        CLOSE(1);
 
         final double pos;
 
